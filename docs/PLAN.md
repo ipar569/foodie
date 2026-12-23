@@ -38,7 +38,7 @@ Foodie aims to be the central, food-first place to:
 7. **Search first.** The home page is a search box, with widgets underneath for browsing (see Home page below).
 8. **Free first, pay later.** Launch on free tiers; Google's Places API is the one part allowed to cost money. Upgrade a part only when ad income covers it. See [MONETISATION.md](MONETISATION.md#cost-control-free-first-pay-later).
 
-Agreed and open decisions are tracked in [DECISIONS.md](DECISIONS.md).
+Agreed and open decisions are tracked in [DECISIONS.md](DECISIONS.md); the work items for each milestone are in [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
 ## Home page
 
