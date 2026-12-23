@@ -62,4 +62,8 @@ scripts/                  osm:fetch and db:seed
 drizzle/                  SQL migrations
 ```
 
+## Contributing
+
+Every change goes through a PR to `main`. CI (`build-test`, `gitleaks`) must pass and `/code-review` must be run before a squash merge. The steps are in [AGENTS.md](AGENTS.md#review-and-merge-every-pr); the rules are in [docs/standards.md](docs/standards.md) and decisions in [docs/adr/](docs/adr/).
+
 Place data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
