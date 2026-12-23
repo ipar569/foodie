@@ -27,11 +27,15 @@ then roughly US$20–40 per 1,000. Basic fields (name, address, location) are mu
 
 **How we use it:**
 - ✅ Store `google_place_id` against each place.
-- ✅ On a place page, fetch live (or within allowed caching) and **display** Google's rating and reviews in a clearly
-  attributed "From Google" box, shown with a Google map.
-- ❌ Do **not** feed Google ratings or review text into the Foodie Score, trending calculations, dish extraction, or the search index.
-- 💡 Keep costs down by calling Places for details only when someone opens a page (not when building lists),
-  and only requesting the fields we need.
+- ✅ On a place page, show Google's rating and review count **live, when the visitor taps "Show Google rating"**, in a
+  clearly attributed "From Google" box. Never stored. Not shown in lists, widgets or on our own map.
+- ✅ A daily quota on the Places API keeps lookups inside Google's free monthly allowance; past the cap the page
+  shows a "View on Google Maps" link instead. Raise the quota only when ad income covers it
+  (see [MONETISATION.md](MONETISATION.md#cost-control-free-first-pay-later)).
+- ❌ Do **not** feed Google ratings or review text into the Foodie Score, sorting, trending calculations,
+  dish extraction, or the search index.
+- ⚠️ Google's policy pages are not fully consistent about showing Places data without a Google map. Confirm the
+  current terms before this ships (M2). The approach is decision 5, still open: see [DECISIONS.md](DECISIONS.md).
 
 ## 2. Other review platforms
 

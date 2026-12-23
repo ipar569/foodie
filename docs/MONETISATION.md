@@ -27,15 +27,35 @@ accidentally add ad spam later.
 | 3+ | **Direct ad sales** | Food and drink brands, food festivals, delivery apps, with higher RPM than AdSense once traffic is meaningful. |
 | 3+ | **Data insights (aggregated, anonymised)** | Trend reports for hospitality businesses, built only from first-party data. |
 
-## Cost control (so revenue doesn't need to be large early)
+## Cost control: free first, pay later
 
-- Use open data (OSM/LINZ) for the place catalogue; call Google Places only for live details on page views
-- Cache aggressively wherever terms allow; statically render list pages with ISR
-- Free/cheap tiers: Vercel Hobby→Pro, Supabase/Neon free→Pro, Cloudflare in front
-- Budget alerts on Google Cloud **from day one** (hard quota caps per API)
+Everything launches on free tiers, so until there is traffic the only cost is the domain. Google's Places API
+is the one part allowed to cost money, because it gives visitors an accurate rating for a place. When traffic
+and ad income arrive, parts are swapped for paid services one at a time to improve the experience.
 
-Rough early monthly cost (Phase 1, a few thousand visitors/day): ~NZ$0–150, mostly hosting and database.
-Google Places costs depend heavily on the field masks used and on traffic. See [DATA_SOURCES.md](DATA_SOURCES.md).
+**Upgrade rule.** Upgrade a part when (a) it has used more than 80% of its free limit two months running, or
+it visibly hurts visitors (slow pages, downtime, failed sign-ins), and (b) the last three months of ad income
+cover the new monthly cost with room to spare. One part at a time, the most-used first.
+
+| Part | Free start | Upgrade when | Paid upgrade |
+|---|---|---|---|
+| App hosting | Netlify Free (commercial use allowed) | Free credits run out, or pages get slow | Vercel Pro (~US$20/month + usage) |
+| Database | Neon Free | Storage near the free limit, or compute runs out | Neon paid plan (usage-based) |
+| Google ratings | Free monthly allowance (~1,000 lookups); tap to load; hard daily quota | Ad income per 1,000 page views clearly beats the lookup cost | Raise the quota, keep tap-to-load (~US$20 per 1,000 past the free allowance) |
+| Maps | OpenFreeMap | Outages, or a custom style is needed | MapTiler paid plan or self-hosted tiles |
+| Search | Postgres full-text + trigram | Suggestions slower than 150 ms, or many no-result searches | Typesense |
+| Email | Resend Free | Over 100 sign-in emails a day | Resend Pro |
+| Photos | Cloudflare R2 free 10 GB | Over 10 GB | R2 pay-as-you-go |
+| Analytics | Cloudflare Web Analytics or Umami free | Need funnels or more events | Plausible or Umami paid |
+| Errors | Sentry free | Error quota runs out | Sentry Team |
+| Moderation | Keyword rules + report button | Reviews outgrow what we can read | Claude Haiku pre-screen, pay per use |
+
+**Why Google ratings stay capped after launch.** Every place-page view that shows a Google rating is a paid
+lookup once the free allowance is used. A new site usually earns well under that from ads per 1,000 page views,
+so the rating loads only when a visitor taps for it, and a daily quota stops it at the free allowance.
+
+Other rules: budget alerts on every account with a card on file, from day one; a daily quota on every Google
+API; cache aggressively wherever terms allow. Prices are approximate and change; check before signing up.
 
 ## Integrity rule
 

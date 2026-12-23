@@ -35,27 +35,57 @@ Foodie aims to be the central, food-first place to:
 4. **Legally clean data.** Every external source is used within its licence terms. See [DATA_SOURCES.md](DATA_SOURCES.md). This is the biggest risk in the whole project.
 5. **Global-ready from day one.** Region-first URLs and data model (`/nz/auckland/ponsonby`), plus currency, locale and timezone per region.
 6. **SEO is the growth engine.** Server-rendered, fast pages like "Best pho in Christchurch" are how people will find the site.
+7. **Search first.** The home page is a search box, with widgets underneath for browsing (see Home page below).
+8. **Free first, pay later.** Launch on free tiers; Google's Places API is the one part allowed to cost money. Upgrade a part only when ad income covers it. See [MONETISATION.md](MONETISATION.md#cost-control-free-first-pay-later).
+
+Agreed and open decisions are tracked in [DECISIONS.md](DECISIONS.md).
+
+## Home page
+
+The home page is a search box with a location chip (city or suburb, or "Near me" with permission). Suggestions
+appear as you type, grouped into dishes, places, cuisines and suburbs. Under the box: quick chips for popular
+dishes and cuisines, then widgets. Each widget is a small card with "See all" linking to its full page. At most
+one labelled ad slot sits between widgets, never above the search box.
+
+| Widget | Shows | From |
+|---|---|---|
+| Top places in a city or suburb | 5 best places | Phase 1 |
+| Best of a dish | Top 5 for one popular dish, rotating | Phase 1 |
+| Near you | Well-ranked places close by | Phase 1 |
+| New openings | Places opened in the last 90 days | Phase 1 |
+| Editorial lists | 2–3 hand-written lists | Phase 1 |
+| Recently reviewed | Latest reviews with their rating | Phase 2 |
+| Category rankings | Cuisines and venue types ranked by their best places | Phase 2 |
+| Trending places and dishes | What is rising this week | Phase 3 |
+| Recommended for you | Places like ones you rated highly or saved (signed in) | Phase 3 |
+
+Which widgets show, and in what order, is configuration per city, so it can change without a code release.
 
 ## 4. Phased roadmap
 
 ### Phase 0: Foundations (weeks 0–2)
 - [x] Repo, Next.js app, CI
 - [x] Postgres + PostGIS (local via Docker), Drizzle schema, migrations
-- [ ] Hosted Postgres (Supabase or Neon)
+- [ ] Hosted Postgres on a free tier (Neon recommended; decision 7 open)
 - [x] Auckland seeded from OpenStreetMap (~5,700 places, 360 suburbs)
 - [ ] Seed Wellington and Christchurch
 - [ ] Decide on data sources and sign up for API keys (see DATA_SOURCES.md)
 - [ ] Domain name and branding check (trademark search for the final name)
+- [ ] Make the repo private before monetisation work starts (decision 2, agreed)
+- [ ] Register an NZ limited company before earning revenue (decision 15, agreed)
 
 ### Phase 1: Read-only MVP "Foodie NZ" (weeks 2–8)
 Goal: a fast, good-looking, SEO-indexable directory for **Auckland first**, then Wellington and Christchurch.
-- Place pages: name, address, hours, price level, cuisine, photos (licensed), map, external rating summary with attribution
+- Search-first home page with the Phase 1 widgets (see Home page above)
+- Place pages: name, address, hours, price level, cuisine, photos (licensed), map, and a Google rating loaded on tap
+  with attribution, capped at Google's free monthly allowance
 - Browse: by city → suburb → cuisine/category; "near me"
-- Search: places, cuisines, dishes (Postgres full-text first, Typesense/Meilisearch later)
+- Search: suggestions as you type for places, cuisines, dishes and suburbs, target under 150 ms
+  (Postgres full-text + trigram behind one search module; Typesense if it gets slow or misses)
 - Rankings v0: the "Foodie Score" built from licensed signals (see RANKING.md)
 - Curated lists: "New this month", "Best brunch in Ponsonby" (editorial and data-driven)
 - Ads v0: one in-feed native ad slot per list page plus a sidebar slot on desktop (AdSense)
-- Analytics (privacy-friendly: Plausible/Umami) and Search Console
+- Analytics (privacy-friendly and free: Cloudflare Web Analytics or Umami) and Search Console
 
 ### Phase 2: Community (months 2–4)
 - Accounts (email magic link plus Google/Apple sign-in)
@@ -73,7 +103,7 @@ Goal: a fast, good-looking, SEO-indexable directory for **Auckland first**, then
 - Restaurant owner "claim your listing" (verified badge, menu upload, reply to reviews)
 
 ### Phase 4: Scale and expand (month 8+)
-- Native app (Expo/React Native) or PWA
+- Installable web app (PWA); no native app for now (decision 14, agreed)
 - Second country (Australia is the natural next step; the region model already supports it)
 - Business tools: insights dashboard, promoted listings, booking integrations
 
@@ -91,10 +121,10 @@ Goal: a fast, good-looking, SEO-indexable directory for **Auckland first**, then
 | Risk | Mitigation |
 |---|---|
 | **Data licensing**: Google and other review sites restrict storing, ranking and redisplaying their content | Use Google only within its terms (live display plus attribution, cache only place IDs). Build our own score from permitted signals and, above all, **our own users' reviews**. Details in DATA_SOURCES.md. |
-| API costs grow with traffic | Fetch on demand with caching where allowed, prefer cheaper SKUs and open data, and set budget alerts |
+| API costs grow with traffic | Free tiers first; Google rating only on tap, with a hard daily quota at the free allowance; budget alerts on every account; upgrade only when ad income covers it |
 | Cold start (no reviews yet) | Seed with editorial lists, owner-claimed menus, and launch campaigns in one city |
 | Fake or abusive reviews | Credibility weighting, rate limits, moderation, and the NZ Fair Trading Act policy on incentivised reviews |
 | Defamation and harmful content | Clear content policy, notice-and-takedown process, Harmful Digital Communications Act safe-harbour process |
 | Privacy | NZ Privacy Act 2020 compliant privacy policy, minimal personal data, data export and deletion |
 
-See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [DATA_SOURCES.md](DATA_SOURCES.md) · [RANKING.md](RANKING.md) · [MONETISATION.md](MONETISATION.md)
+See also: [DECISIONS.md](DECISIONS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [DATA_SOURCES.md](DATA_SOURCES.md) · [RANKING.md](RANKING.md) · [MONETISATION.md](MONETISATION.md)
