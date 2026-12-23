@@ -33,6 +33,8 @@ export async function seedFixture(db: Db) {
     .values([
       { cityId: auckland.id, slug: "ponsonby", name: "Ponsonby" },
       { cityId: auckland.id, slug: "mt-eden", name: "Mt Eden" },
+      // Macron in the name: search must match "Mangere" too.
+      { cityId: auckland.id, slug: "mangere", name: "Māngere" },
     ])
     .returning();
 
@@ -48,7 +50,7 @@ export async function seedFixture(db: Db) {
   const [ramen, pizza] = await db
     .insert(s.dishes)
     .values([
-      { slug: "ramen", name: "Ramen", categoryId: japanese.id },
+      { slug: "ramen", name: "Ramen", categoryId: japanese.id, aliases: ["Tonkotsu"] },
       { slug: "pizza", name: "Pizza", categoryId: italian.id },
     ])
     .returning();
@@ -82,6 +84,8 @@ export async function seedFixture(db: Db) {
       place("closedsu", "Closed Sushi", { status: "closed" }),
       // Other city: never listed for Auckland.
       place("wgtnrmn", "Wellington Ramen", { cityId: wellington.id, location: point(174.78, -41.29) }),
+      // Macron in a place name, in another city so Auckland lists are unchanged.
+      place("kourakit", "Kōura Kitchen", { cityId: wellington.id, location: point(174.78, -41.29) }),
     ])
     .returning();
 
