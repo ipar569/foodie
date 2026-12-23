@@ -29,9 +29,13 @@ Next.js (App Router) · TypeScript · Tailwind · PostgreSQL + PostGIS · Drizzl
 cp .env.example .env.local      # fill in values; never commit secrets (public repo)
 docker compose up -d            # local Postgres + PostGIS
 npm install
-npm run db:generate && npm run db:migrate   # create tables from src/db/schema.ts
-npm run dev                     # http://localhost:3000, try /nz/auckland
+npm run db:migrate              # create tables (migrations in drizzle/)
+npm run osm:fetch               # download Auckland food places from OpenStreetMap -> data/osm/
+npm run db:seed                 # load them (~5,700 places, 360 suburbs); safe to re-run
+npm run dev                     # http://localhost:3000, try /nz/auckland?dish=ramen
 ```
+
+After changing `src/db/schema.ts`, run `npm run db:generate` to create a new migration.
 
 | Script | |
 |---|---|
@@ -39,6 +43,7 @@ npm run dev                     # http://localhost:3000, try /nz/auckland
 | `npm test` | Unit tests (ranking maths) |
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm run build` | Production build |
+| `npm run osm:fetch` / `npm run db:seed` | Refresh place data from OpenStreetMap |
 | `npm run db:studio` | Browse the DB |
 
 ## Project layout
@@ -50,4 +55,10 @@ src/components/AdSlot.tsx the only way to place an ad (enforces ad rules)
 src/config/regions.ts     launch countries/cities
 src/db/schema.ts          data model (places, dishes, reviews, lists, scores)
 src/lib/ranking/          Foodie Score + trending maths (with tests)
+src/lib/osm/              OpenStreetMap -> places/cuisines/dishes/suburbs (with tests)
+src/lib/queries/          cached DB queries for pages
+scripts/                  osm:fetch and db:seed
+drizzle/                  SQL migrations
 ```
+
+Place data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

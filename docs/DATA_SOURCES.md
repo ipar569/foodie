@@ -74,7 +74,18 @@ Ours will be too:
    *our own* users' reviews (LLM extraction is fine here because it's our content).
 5. Keep a `source` and `licence` column on every ingested record so we can purge a source cleanly if terms change.
 
-## 6. Legal checklist before launch (NZ)
+## 6. Current status
+
+- ✅ **OpenStreetMap is the place catalogue for Auckland** (`npm run osm:fetch && npm run db:seed`):
+  ~5,700 named restaurants, cafes, takeaways, bakeries, ice cream shops and food courts, plus 360 suburbs/towns.
+  OSM `cuisine` tags are split into cuisines ("Japanese") and dishes ("Ramen", "Fish and chips").
+  Every place keeps an `external_ref` (`source = osm`, `licence = ODbL-1.0`), and pages credit OSM.
+- Known gaps: only ~10% of places have `addr:suburb`; the rest are given the nearest suburb point within 6 km
+  (good enough for browsing; replace with Stats NZ / LINZ suburb polygons later). OSM cuisine tagging is
+  patchy, and closed places linger until someone edits OSM. Owner claims and user reports will fix this over time.
+- The raw extract (`data/`) is git-ignored; re-fetch rather than committing third-party dumps.
+
+## 7. Legal checklist before launch (NZ)
 
 - [ ] Terms of use and content policy (user reviews: no defamation, no harassment, honest experience only)
 - [ ] Privacy policy (Privacy Act 2020, IPPs; Google/AdSense cookies disclosure)

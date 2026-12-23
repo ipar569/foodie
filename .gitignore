@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw third-party data cache (re-fetch with npm run osm:fetch)
+/data/

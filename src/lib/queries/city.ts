@@ -1,0 +1,139 @@
+/**
+ * City-level browse queries. Cached for an hour: rankings change nightly at most,
+ * and this keeps DB load (and cost) flat as traffic grows.
+ */
+import { cacheLife, cacheTag } from "next/cache";
+import { sql } from "drizzle-orm";
+import { db } from "@/db";
+
+export const PAGE_SIZE = 30;
+
+export type Facet = {
+  slug: string;
+  name: string;
+  count: number;
+};
+
+export interface CityOverview {
+  total: number;
+  cuisines: Facet[];
+  dishes: Facet[];
+}
+
+export type PlaceRow = {
+  shortId: string;
+  slug: string;
+  name: string;
+  suburb: string | null;
+  score: number | null;
+  cuisines: string[];
+  venueTypes: string[];
+  dishes: string[];
+};
+
+export interface PlaceFilter {
+  cuisine?: string;
+  dish?: string;
+  page?: number;
+}
+
+/** Only accept slug-shaped filter values from the URL. */
+export const cleanSlug = (v: unknown) => (typeof v === "string" && /^[a-z0-9-]{1,60}$/.test(v) ? v : undefined);
+
+export const hasDatabase = () => Boolean(process.env.DATABASE_URL);
+
+export async function getCityOverview(country: string, city: string): Promise<CityOverview> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`city:${country}:${city}`);
+
+  const d = db();
+  const [{ total }] = await d.execute<{ total: number }>(sql`
+    select count(*)::int as total
+    from place p join city ci on ci.id = p.city_id
+    where ci.country_code = ${country} and ci.slug = ${city} and p.status = 'open'
+  `);
+  const cuisines = await d.execute<Facet>(sql`
+    select c.slug, c.name, count(*)::int as count
+    from place p
+    join city ci on ci.id = p.city_id
+    join place_category pc on pc.place_id = p.id
+    join category c on c.id = pc.category_id and c.kind = 'cuisine'
+    where ci.country_code = ${country} and ci.slug = ${city} and p.status = 'open'
+    group by c.slug, c.name
+    order by count desc, c.name
+    limit 18
+  `);
+  const dishes = await d.execute<Facet>(sql`
+    select dh.slug, dh.name, count(distinct p.id)::int as count
+    from place p
+    join city ci on ci.id = p.city_id
+    join place_dish pd on pd.place_id = p.id
+    join dish dh on dh.id = pd.dish_id
+    where ci.country_code = ${country} and ci.slug = ${city} and p.status = 'open'
+    group by dh.slug, dh.name
+    order by count desc, dh.name
+    limit 14
+  `);
+  return { total, cuisines: [...cuisines], dishes: [...dishes] };
+}
+
+export async function listCityPlaces(
+  country: string,
+  city: string,
+  { cuisine, dish, page = 1 }: PlaceFilter,
+): Promise<{ rows: PlaceRow[]; total: number }> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`city:${country}:${city}`);
+
+  const offset = (Math.max(1, page) - 1) * PAGE_SIZE;
+  const rows = await db().execute<PlaceRow & { total: number }>(sql`
+    select
+      p.short_id as "shortId",
+      p.slug,
+      p.name,
+      a.name as suburb,
+      s.score,
+      coalesce(array_agg(distinct c.name) filter (where c.kind = 'cuisine'), '{}') as cuisines,
+      coalesce(array_agg(distinct c.name) filter (where c.kind = 'venue_type'), '{}') as "venueTypes",
+      coalesce(array_agg(distinct dh.name) filter (where dh.id is not null), '{}') as dishes,
+      count(*) over ()::int as total
+    from place p
+    join city ci on ci.id = p.city_id
+    left join area a on a.id = p.area_id
+    left join place_score s on s.place_id = p.id
+    left join place_category pc on pc.place_id = p.id
+    left join category c on c.id = pc.category_id
+    left join place_dish pd on pd.place_id = p.id
+    left join dish dh on dh.id = pd.dish_id
+    where ci.country_code = ${country} and ci.slug = ${city} and p.status = 'open'
+      and (${cuisine ?? null}::text is null or exists (
+        select 1 from place_category pc2 join category c2 on c2.id = pc2.category_id
+        where pc2.place_id = p.id and c2.slug = ${cuisine ?? null}))
+      and (${dish ?? null}::text is null or exists (
+        select 1 from place_dish pd2 join dish d2 on d2.id = pd2.dish_id
+        where pd2.place_id = p.id and d2.slug = ${dish ?? null}))
+    group by p.id, a.name, s.score
+    order by
+      s.score desc nulls last,
+      -- Until reviews arrive: places with more complete info first (an allowed, first-party signal).
+      ((p.website is not null)::int + (p.hours is not null)::int + (p.address is not null)::int
+        + (count(c.id) filter (where c.kind = 'cuisine') > 0)::int) desc,
+      p.name
+    limit ${PAGE_SIZE} offset ${offset}
+  `);
+  return {
+    rows: rows.map((r) => ({
+      shortId: r.shortId,
+      slug: r.slug,
+      name: r.name,
+      suburb: r.suburb,
+      score: r.score,
+      cuisines: r.cuisines,
+      venueTypes: r.venueTypes,
+      dishes: r.dishes,
+    })),
+    total: rows[0]?.total ?? 0,
+  };
+}

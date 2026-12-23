@@ -74,10 +74,13 @@ export const areas = pgTable(
     cityId: uuid("city_id").notNull().references(() => cities.id),
     slug: text("slug").notNull(),
     name: text("name").notNull(),
+    /** Representative point (e.g. OSM place=suburb node); used for nearest-suburb fallback. */
+    centre: geometry("centre", { type: "point", mode: "xy", srid: 4326 }),
     boundary: geometry("boundary", { type: "multipolygon", srid: 4326 }),
   },
   (t) => [
     uniqueIndex("area_city_slug").on(t.cityId, t.slug),
+    index("area_centre_gix").using("gist", t.centre),
     index("area_boundary_gix").using("gist", t.boundary),
   ],
 );

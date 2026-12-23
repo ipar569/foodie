@@ -40,8 +40,10 @@ Foodie aims to be the central, food-first place to:
 
 ### Phase 0: Foundations (weeks 0–2)
 - [x] Repo, Next.js app, CI
-- [ ] Postgres + PostGIS (Supabase or Neon), Drizzle schema, migrations
-- [ ] Region model seeded for NZ (regions, cities, suburbs)
+- [x] Postgres + PostGIS (local via Docker), Drizzle schema, migrations
+- [ ] Hosted Postgres (Supabase or Neon)
+- [x] Auckland seeded from OpenStreetMap (~5,700 places, 360 suburbs)
+- [ ] Seed Wellington and Christchurch
 - [ ] Decide on data sources and sign up for API keys (see DATA_SOURCES.md)
 - [ ] Domain name and branding check (trademark search for the final name)
 
