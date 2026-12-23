@@ -46,6 +46,7 @@ npm run dev                 # run the app
 npm run lint                # lint
 npm run typecheck           # types
 npm test                    # unit tests (Vitest)
+npm run test:int            # integration tests (needs docker compose up; uses foodie_test)
 npm run build               # production build
 ```
 
@@ -56,6 +57,7 @@ npm run build               # production build
 - `src/config/`: launch countries and cities. `src/components/AdSlot.tsx` is the only way to place an ad.
 - `src/db/`: Drizzle schema; `drizzle/` holds generated migrations (never edit by hand).
 - `scripts/`: one-off data jobs (fetch, seed).
+- `test/integration/`: integration test setup and fixture; tests sit next to the code as `*.int.test.ts`.
 - `docs/adr/`: decisions; add one for any hard-to-reverse choice.
 
 ## Rules

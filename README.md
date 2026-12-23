@@ -42,7 +42,8 @@ After changing `src/db/schema.ts`, run `npm run db:generate` to create a new mig
 | Script | |
 |---|---|
 | `npm run dev` | Dev server |
-| `npm test` | Unit tests (ranking maths) |
+| `npm test` | Unit tests (`*.test.ts`, no database) |
+| `npm run test:int` | Integration tests (`*.int.test.ts`) against a throwaway `foodie_test` database on the docker compose Postgres; set `TEST_DATABASE_URL` to use another `*_test` database |
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm run build` | Production build |
 | `npm run osm:fetch` / `npm run db:seed` | Refresh place data from OpenStreetMap |
@@ -60,6 +61,7 @@ src/lib/ranking/          Foodie Score + trending maths (with tests)
 src/lib/osm/              OpenStreetMap -> places/cuisines/dishes/suburbs (with tests)
 src/lib/queries/          cached DB queries for pages
 scripts/                  osm:fetch and db:seed
+test/integration/         integration test setup and fixture data
 drizzle/                  SQL migrations
 ```
 
