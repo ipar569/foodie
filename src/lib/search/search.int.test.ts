@@ -47,6 +47,15 @@ describe("suggest", () => {
     expect(names(s.places)).toEqual(["Corner Cafe"]);
   });
 
+  // unaccent turns these into an apostrophe or nothing ("ŉ" → "'n"); they must not break the tsquery.
+  it("copes with letters that unaccent turns into punctuation", async () => {
+    for (const q of ["\u0149", "\u02bca", "ab \u0304", "ramen \u02bc", "a b c d e f g h i j k ramen"]) {
+      await expect(suggest(q, auckland)).resolves.toBeDefined();
+      await expect(search(q, auckland)).resolves.toBeDefined();
+    }
+    expect(names((await suggest("ramen \u02bc", auckland)).dishes)).toEqual(["Ramen"]);
+  });
+
   it("returns nothing for one letter or symbols only", async () => {
     const none = { dishes: [], cuisines: [], suburbs: [], places: [] };
     expect(await suggest("r", auckland)).toEqual(none);

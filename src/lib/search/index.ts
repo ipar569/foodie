@@ -14,7 +14,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import type { PlaceRow } from "@/lib/queries/city";
-import { cleanQuery, prefixTsQuery } from "./query";
+import { cleanQuery, hasWords, MAX_QUERY_WORDS } from "./query";
 
 export { cleanQuery, MAX_QUERY_LENGTH } from "./query";
 
@@ -71,9 +71,14 @@ const emptySuggestions = (): Suggestions => ({ dishes: [], cuisines: [], suburbs
 type Text = { q: SQL; ts: SQL };
 
 function toText(query: string): Text | null {
-  const tsq = prefixTsQuery(query);
-  if (!tsq) return null;
-  return { q: sql`search_norm(${query})`, ts: sql`to_tsquery('simple', search_norm(${tsq}))` };
+  if (!hasWords(query)) return null;
+  // Words are split out after search_norm, not before: unaccent turns some letters into
+  // punctuation ("ŉ" → "'n"), which would break a tsquery built from the raw text. Each word
+  // is then letters and digits only, "ramen:* & ya:*"; null (matches nothing) if none are left.
+  const ts = sql`to_tsquery('simple', nullif(array_to_string((array(
+    select w || ':*' from regexp_split_to_table(search_norm(${query}), '[^[:alnum:]]+') as w where w <> ''
+  ))[1:${MAX_QUERY_WORDS}], ' & '), ''))`;
+  return { q: sql`search_norm(${query})`, ts };
 }
 
 /** Does this name column match? Written to use the search indexes; see the module comment. */

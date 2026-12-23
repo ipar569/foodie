@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanQuery, MAX_QUERY_LENGTH, prefixTsQuery } from "./query";
+import { cleanQuery, hasWords, MAX_QUERY_LENGTH } from "./query";
 
 describe("cleanQuery", () => {
   it("keeps letters with macrons, digits, apostrophes, hyphens and ampersands", () => {
@@ -30,26 +30,15 @@ describe("cleanQuery", () => {
   });
 });
 
-describe("prefixTsQuery", () => {
-  it("makes every word a prefix match, lower-cased", () => {
-    expect(prefixTsQuery("Ramen Ya")).toBe("ramen:* & ya:*");
+describe("hasWords", () => {
+  it("is true when there is a letter or digit, accented or not", () => {
+    expect(hasWords("ramen")).toBe(true);
+    expect(hasWords("ā")).toBe(true);
+    expect(hasWords("24")).toBe(true);
   });
 
-  it("splits on apostrophes, hyphens and ampersands", () => {
-    expect(prefixTsQuery("Bob's fish & chips")).toBe("bob:* & s:* & fish:* & chips:*");
-    expect(prefixTsQuery("k-pop")).toBe("k:* & pop:*");
-  });
-
-  it("keeps macrons for search_norm to remove in the database", () => {
-    expect(prefixTsQuery("Māngere")).toBe("māngere:*");
-  });
-
-  it("is null when there are no words", () => {
-    expect(prefixTsQuery("")).toBeNull();
-    expect(prefixTsQuery("- & '")).toBeNull();
-  });
-
-  it("uses at most eight words", () => {
-    expect(prefixTsQuery("a b c d e f g h i j")?.split(" & ")).toHaveLength(8);
+  it("is false for empty text and punctuation only", () => {
+    expect(hasWords("")).toBe(false);
+    expect(hasWords("- & '")).toBe(false);
   });
 });
