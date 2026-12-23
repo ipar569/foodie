@@ -23,6 +23,7 @@ import {
   uniqueIndex,
   index,
   check,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -30,6 +31,16 @@ const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 };
+
+/**
+ * Trigram (typos, partial words) and full-text (word prefixes in any order) indexes over
+ * search_norm(name), the lower-cased, accent-free form defined in drizzle/0001_search_norm.sql.
+ * Queries in src/lib/search must use the same expressions for these to apply.
+ */
+const searchIndexes = (table: string, name: AnyPgColumn) => [
+  index(`${table}_name_search_trgm`).using("gin", sql`search_norm(${name}) gin_trgm_ops`),
+  index(`${table}_name_search_fts`).using("gin", sql`to_tsvector('simple', search_norm(${name}))`),
+];
 
 /* ----------------------------- Geography ----------------------------- */
 
@@ -82,6 +93,7 @@ export const areas = pgTable(
     uniqueIndex("area_city_slug").on(t.cityId, t.slug),
     index("area_centre_gix").using("gist", t.centre),
     index("area_boundary_gix").using("gist", t.boundary),
+    ...searchIndexes("area", t.name),
   ],
 );
 
@@ -114,7 +126,7 @@ export const places = pgTable(
     index("place_location_gix").using("gist", t.location),
     index("place_city_idx").on(t.cityId),
     index("place_area_idx").on(t.areaId),
-    index("place_name_trgm").using("gin", sql`${t.name} gin_trgm_ops`),
+    ...searchIndexes("place", t.name),
   ],
 );
 
@@ -143,12 +155,16 @@ export const externalRefs = pgTable(
 export const categoryKind = pgEnum("category_kind", ["cuisine", "venue_type", "feature"]);
 
 /** e.g. cuisine:"Japanese", venue_type:"Cafe", feature:"Vegan-friendly" */
-export const categories = pgTable("category", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  slug: text("slug").notNull().unique(),
-  name: text("name").notNull(),
-  kind: categoryKind("kind").notNull(),
-});
+export const categories = pgTable(
+  "category",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    kind: categoryKind("kind").notNull(),
+  },
+  (t) => [...searchIndexes("category", t.name)],
+);
 
 export const placeCategories = pgTable(
   "place_category",
@@ -160,13 +176,17 @@ export const placeCategories = pgTable(
 );
 
 /** Canonical dish, e.g. "Ramen", "Laksa", "Flat white". Dishes are first-class. */
-export const dishes = pgTable("dish", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  slug: text("slug").notNull().unique(),
-  name: text("name").notNull(),
-  categoryId: uuid("category_id").references(() => categories.id),
-  aliases: text("aliases").array(), // "tonkotsu ramen", "shoyu ramen"...
-});
+export const dishes = pgTable(
+  "dish",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    categoryId: uuid("category_id").references(() => categories.id),
+    aliases: text("aliases").array(), // "tonkotsu ramen", "shoyu ramen"...
+  },
+  (t) => [...searchIndexes("dish", t.name)],
+);
 
 /** A dish as served at a specific place (menu item). */
 export const placeDishes = pgTable(
