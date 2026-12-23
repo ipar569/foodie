@@ -13,10 +13,11 @@ in the spirit of Japan's Tabelog. Launching as **Foodie NZ** (Auckland first), b
 
 | Doc | What's in it |
 |---|---|
-| [docs/PLAN.md](docs/PLAN.md) | Vision, users, phased roadmap, metrics, risks |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Agreed and open decisions |
+| [docs/PLAN.md](docs/PLAN.md) | Vision, users, search-first home page, phased roadmap, metrics, risks |
 | [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | ⚠️ What we may and may not do with Google/TripAdvisor/OSM data, plus the NZ legal checklist |
 | [docs/RANKING.md](docs/RANKING.md) | Foodie Score, dish scores, trending, anti-gaming |
-| [docs/MONETISATION.md](docs/MONETISATION.md) | Ad rules, revenue streams by phase, cost control |
+| [docs/MONETISATION.md](docs/MONETISATION.md) | Ad rules, revenue streams by phase, free-first cost control and upgrade rule |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, URL structure, data model, ingestion pipeline |
 
 ## Tech
