@@ -1,0 +1,15 @@
+# Local Postgres + PostGIS for development: `docker compose up -d`
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: foodie
+      POSTGRES_PASSWORD: foodie
+      POSTGRES_DB: foodie
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+volumes:
+  pgdata:

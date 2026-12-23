@@ -1,0 +1,85 @@
+# Data Sources and Licensing
+
+> ⚠️ **Read this before writing any ingestion code.** The original idea was to "use Google reviews and other existing
+> reviews from multiple sources to build rankings", and that idea collides with most providers' terms of service.
+> This doc sets out what we can and can't do, and a strategy that still gets us to a Tabelog-style site.
+>
+> *This is a planning summary, not legal advice. Re-check each provider's current terms before launch,
+> because they change often.*
+
+## 1. Google Maps Platform (Places API)
+
+**Useful for:** discovering places, place IDs, address, hours, price level, photos, rating, review count, and up to 5 reviews.
+
+**Key restrictions (Maps Platform Terms + Service Specific Terms):**
+- **No caching** of Google Maps content, except:
+  - `place_id` can be stored indefinitely (it's the join key).
+  - lat/lng can be cached for at most 30 days.
+- **No scraping** and no bulk export of content.
+- **No creating content from Google Maps content.** Aggregating Google ratings or reviews into *our own* ranking
+  or derivative dataset is the textbook example of what's not allowed.
+- Places data shown on a map must be on a **Google map** (not Mapbox/MapLibre).
+- **Attribution** ("Google" logo / review author attribution) must be shown wherever the content is displayed.
+
+**Pricing (since March 2025, per SKU with a monthly free cap):** fields in the request's *field mask* decide the SKU.
+Asking for `reviews`/`rating` puts the call in the *Enterprise (+ Atmosphere)* tier: about 1,000 free calls/month,
+then roughly US$20–40 per 1,000. Basic fields (name, address, location) are much cheaper and come with a 10k free cap.
+
+**How we use it:**
+- ✅ Store `google_place_id` against each place.
+- ✅ On a place page, fetch live (or within allowed caching) and **display** Google's rating and reviews in a clearly
+  attributed "From Google" box, shown with a Google map.
+- ❌ Do **not** feed Google ratings or review text into the Foodie Score, trending calculations, dish extraction, or the search index.
+- 💡 Keep costs down by calling Places for details only when someone opens a page (not when building lists),
+  and only requesting the fields we need.
+
+## 2. Other review platforms
+
+| Source | Status in NZ | Notes |
+|---|---|---|
+| **TripAdvisor Content API** | Good restaurant coverage | Free tier exists, with strict display and attribution rules. Same no-derivative-ranking constraints. Display only. |
+| **Yelp Fusion** | Weak in NZ | Restrictive terms, not worth it. |
+| **Zomato** | Left NZ | Not available. |
+| **Foursquare Places API** | Decent POI coverage | More permissive terms for storing POI data (check the current licence). Good for **place discovery and categories**. |
+| **Scraping any review site** | ❌ | Breaches ToS, creates legal risk and gets you blocked. Don't. |
+
+## 3. Open and public data (can store and derive from)
+
+| Source | Use | Licence |
+|---|---|---|
+| **OpenStreetMap** (amenity=restaurant/cafe/fast_food…) | Base list of places, cuisine tags, coordinates | ODbL: attribution, and share-alike applies to derived *databases* |
+| **LINZ** (Land Information NZ) | Addresses, suburb boundaries | CC BY 4.0 |
+| **Stats NZ** geographic boundaries | Region / territorial authority / SA2 areas | CC BY 4.0 |
+| **Council food safety grades** (e.g. Auckland Council Food Grades, which some councils publish) | "Food safety grade A" badge, a trust signal | Check each council's terms |
+| **NZBN / Companies Office** | Business verification for claim-your-listing | Public API |
+
+## 4. First-party data (where the real value lives)
+
+Tabelog's moat isn't data from anyone else: it's **its own users' reviews, weighted by reviewer credibility**.
+Ours will be too:
+
+- User reviews (1–5 with the Foodie labels), dish ratings, photos
+- Saves, list additions, shares, page views (implicit signals for trending)
+- Owner-supplied menus, photos, hours (claimed listings)
+- Editorial lists written by us or by invited local food writers
+
+## 5. Recommended strategy
+
+1. **Place catalogue** = OSM + Foursquare (stored, ours to rank), joined to `google_place_id` for live display.
+2. **Phase 1 Foodie Score** = signals we're allowed to compute on: editorial picks, owner data completeness,
+   council food grade, engagement (views/saves), and (once available) Foodie user reviews.
+   External ratings are **shown alongside** with attribution, not mixed in.
+3. **Phase 2+** = Foodie Score driven mainly by first-party reviews (see RANKING.md).
+4. **Dish data** = menus (owner-uploaded or from the restaurant's own site, with permission), plus dishes mentioned in
+   *our own* users' reviews (LLM extraction is fine here because it's our content).
+5. Keep a `source` and `licence` column on every ingested record so we can purge a source cleanly if terms change.
+
+## 6. Legal checklist before launch (NZ)
+
+- [ ] Terms of use and content policy (user reviews: no defamation, no harassment, honest experience only)
+- [ ] Privacy policy (Privacy Act 2020, IPPs; Google/AdSense cookies disclosure)
+- [ ] Fair Trading Act 1986: no fake or incentivised reviews without disclosure; label sponsored placements clearly
+- [ ] Harmful Digital Communications Act 2015: complaint/takedown process (online content host safe harbour)
+- [ ] Defamation Act 1992: response process for business complaints
+- [ ] Attribution and display compliance for every API in use
+- [ ] Trademark check for the final brand name
