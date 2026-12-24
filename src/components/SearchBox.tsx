@@ -26,6 +26,7 @@ export function SearchBox({ country, city, cityName }: CityRef & { cityName: str
   const [status, setStatus] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const request = useRef<AbortController>(undefined);
+  const input = useRef<HTMLInputElement>(null);
 
   const options = groups.flatMap((g) => g.options);
   const expanded = open && options.length > 0;
@@ -62,7 +63,8 @@ export function SearchBox({ country, city, cityName }: CityRef & { cityName: str
         const next = toGroups((await res.json()) as Suggestions, { country, city });
         setGroups(next);
         setActive(-1);
-        setOpen(true);
+        // Answers that land after the visitor has moved on (Tab, a click elsewhere) stay closed.
+        setOpen(document.activeElement === input.current);
         setStatus(resultsMessage(next.reduce((n, g) => n + g.options.length, 0)));
       } catch {
         // Aborted, offline or a server error: show nothing rather than stale or broken suggestions.
@@ -78,6 +80,8 @@ export function SearchBox({ country, city, cityName }: CityRef & { cityName: str
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    // Keys pressed while an IME is composing (Japanese, Chinese, Korean) belong to the IME.
+    if (e.nativeEvent.isComposing) return;
     switch (e.key) {
       case "ArrowDown":
       case "ArrowUp":
@@ -124,6 +128,7 @@ export function SearchBox({ country, city, cityName }: CityRef & { cityName: str
         Search dishes, places, cuisines and suburbs in {cityName}
       </label>
       <input
+        ref={input}
         id={`${id}-input`}
         name="q"
         type="search"
