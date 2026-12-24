@@ -26,3 +26,11 @@ export function cleanQuery(input: unknown): string {
 export function hasWords(query: string): boolean {
   return /[\p{L}\p{N}]/u.test(query);
 }
+
+/** Shortest query, in letters and digits, that gets suggestions. */
+export const MIN_SUGGEST_LENGTH = 2;
+
+/** Is the (cleaned) query long enough to ask for suggestions? */
+export function canSuggest(query: string): boolean {
+  return query.replace(/[^\p{L}\p{N}]/gu, "").length >= MIN_SUGGEST_LENGTH;
+}
