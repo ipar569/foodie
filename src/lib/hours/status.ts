@@ -56,28 +56,31 @@ export type HoursStatus =
   | { state: "unknown"; reason: "public-holiday" | "late" };
 
 const DAY = 1440;
+/** How long after midnight an open-ended `22:00+` or `20:00-02:00+` may still be open. */
+const LATE_UNTIL = 6 * 60;
 
 /**
  * Open, closed or "check with the venue" at a local time. On public holidays we never
  * guess, even when the OSM value has a `PH` rule: venues change holiday hours often.
+ * Past the listed time of an open-ended span we don't guess either, until 06:00.
  */
 export function hoursStatus(week: Week, at: LocalTime, isHoliday: boolean): HoursStatus {
   if (isHoliday) return { state: "unknown", reason: "public-holiday" };
   const { day, minute } = at;
 
+  let late = false;
   const yesterday = week[(day + 6) % 7];
   for (const s of yesterday) {
-    if (s.to !== null && s.to > DAY && minute + DAY >= s.from && minute + DAY < s.to) {
-      return { state: "open", closesAt: s.to - DAY };
-    }
+    if (s.to === null) continue;
+    if (s.to > DAY && minute + DAY < s.to) return { state: "open", closesAt: s.to - DAY };
+    if (s.openEnd && minute < LATE_UNTIL) late = true;
   }
 
-  let late = false;
   for (const s of week[day]) {
     if (minute < s.from) continue;
     if (s.to === null) return { state: "open", closesAt: null };
     if (minute < s.to) return { state: "open", closesAt: s.to % DAY };
-    if (s.openEnd && s.to <= DAY) late = true;
+    if (s.openEnd) late = true;
   }
   if (late) return { state: "unknown", reason: "late" };
 

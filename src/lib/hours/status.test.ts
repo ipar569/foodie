@@ -111,6 +111,20 @@ describe("hoursStatus", () => {
     });
   });
 
+  it("keeps asking after midnight, until 06:00, for open-ended hours", () => {
+    const evening = week("Fr 11:00-22:00+");
+    expect(hoursStatus(evening, at(SA, 0, 30), false)).toEqual({ state: "unknown", reason: "late" });
+    expect(hoursStatus(evening, at(SA, 6), false).state).toBe("closed");
+
+    const night = week("Fr 20:00-02:00+");
+    expect(hoursStatus(night, at(SA, 1), false)).toEqual({ state: "open", closesAt: 2 * 60 });
+    expect(hoursStatus(night, at(SA, 2, 30), false)).toEqual({ state: "unknown", reason: "late" });
+    expect(hoursStatus(night, at(SA, 7), false)).toEqual({
+      state: "closed",
+      opensAt: { inDays: 6, day: FR, minute: 20 * 60 },
+    });
+  });
+
   it("asks to check with the venue on a public holiday, even with a PH rule", () => {
     expect(hoursStatus(week("Mo-Su,PH 09:00-17:00"), at(MO, 12), true)).toEqual({
       state: "unknown",
