@@ -59,6 +59,7 @@ src/config/regions.ts     launch countries/cities
 src/db/schema.ts          data model (places, dishes, reviews, lists, scores)
 src/lib/ranking/          Foodie Score + trending maths (with tests)
 src/lib/osm/              OpenStreetMap -> places/cuisines/dishes/suburbs (with tests)
+src/lib/hours/            opening hours parser, open now, public holidays
 src/lib/queries/          cached DB queries for pages
 src/lib/search/           search and suggestions; GET /api/suggest serves the search box
 scripts/                  osm:fetch and db:seed

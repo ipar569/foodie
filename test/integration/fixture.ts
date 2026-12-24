@@ -5,6 +5,7 @@
  */
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as s from "@/db/schema";
+import { toPlaceHours } from "@/lib/hours";
 
 type Db = PostgresJsDatabase<typeof s>;
 
@@ -76,7 +77,7 @@ export async function seedFixture(db: Db) {
       place("cornercf", "Corner Cafe", {
         address: "2 Queen St",
         website: "https://cafe.example",
-        hours: { mo: "07:00-15:00" },
+        hours: toPlaceHours("Mo-Fr 07:00-15:00", "osm", "ODbL-1.0"),
       }),
       // No score, no details: last, even though its name sorts first.
       place("aardvark", "Aardvark Eats"),
