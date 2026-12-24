@@ -84,6 +84,8 @@ Ours will be too:
   ~5,700 named restaurants, cafes, takeaways, bakeries, ice cream shops and food courts, plus 360 suburbs/towns.
   OSM `cuisine` tags are split into cuisines ("Japanese") and dishes ("Ramen", "Fish and chips").
   Every place keeps an `external_ref` (`source = osm`, `licence = ODbL-1.0`), and pages credit OSM.
+  Opening hours from OSM are stored in `place.hours` with `source` and `licence` too, and owner-supplied
+  hours replace them once a listing is claimed. On public holidays we show "check with the venue", never a guess.
 - Known gaps: only ~10% of places have `addr:suburb`; the rest are given the nearest suburb point within 6 km
   (good enough for browsing; replace with Stats NZ / LINZ suburb polygons later). OSM cuisine tagging is
   patchy, and closed places linger until someone edits OSM. Owner claims and user reports will fix this over time.

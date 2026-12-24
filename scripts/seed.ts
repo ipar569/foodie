@@ -24,6 +24,7 @@ import {
   regions,
 } from "../src/db/schema";
 import { getCountry } from "../src/config/regions";
+import { toPlaceHours } from "../src/lib/hours";
 import { normaliseAll, type OsmElement } from "../src/lib/osm/normalise";
 import { OSM_REGIONS } from "../src/lib/osm/regions";
 
@@ -123,7 +124,7 @@ async function main() {
             phone: p.phone,
             website: p.website,
             openedOn: p.openedOn,
-            hours: p.openingHours ? { source: "osm", raw: p.openingHours } : null,
+            hours: p.openingHours ? toPlaceHours(p.openingHours, "osm", "ODbL-1.0") : null,
           })),
         )
         .onConflictDoUpdate({

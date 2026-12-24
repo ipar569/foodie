@@ -118,7 +118,7 @@ export const places = pgTable(
     priceLevel: smallint("price_level"), // 1-4
     status: placeStatus("status").default("open").notNull(),
     openedOn: date("opened_on"), // powers "New openings"
-    hours: jsonb("hours"), // first-party / owner-supplied only
+    hours: jsonb("hours"), // PlaceHours (src/lib/hours): OSM, or owner-supplied once claimed
     claimedByUserId: uuid("claimed_by_user_id"),
     ...timestamps,
   },
