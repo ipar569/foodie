@@ -9,6 +9,7 @@ file and the docs it affects in the same commit.
 | # | Decision | What we do | Agreed |
 |---|---|---|---|
 | 2 | Repo visibility | Make the GitHub repo private before monetisation work starts (M2) | 2026-12-23 |
+| 8 | Maps | MapLibre with OpenFreeMap tiles (free, no key); self-host an NZ PMTiles extract if the free service fails us ([ADR 0002](adr/0002-maps.md)) | 2026-12-24 |
 | 14 | Mobile | Installable web app (PWA). No native app for now | 2026-12-23 |
 | 15 | Business structure | Register an NZ limited company before earning any revenue | 2026-12-23 |
 
@@ -39,7 +40,6 @@ Each row shows the current recommendation; none of these is agreed yet.
 | 5 | Google ratings on place pages | Live Google rating, loaded on tap and capped at Google's free monthly lookups; a Google Maps link once the cap is reached | M2 |
 | 6 | Hosting | Netlify Free from the start (allows ads); Vercel Pro once ad income covers it | M2 |
 | 7 | Database | Neon (hosted Postgres + PostGIS), free plan first | M2 |
-| 8 | Maps | MapLibre with OpenFreeMap tiles (free, no key) | M1 |
 | 9 | Accounts and sign-in | Better Auth, running inside the app | M3 |
 | 10 | Search | Postgres full-text and fuzzy search behind one search module; move to Typesense if suggestions get slow or miss | M1 |
 | 11 | Analytics | Cloudflare Web Analytics or Umami Cloud free tier (no cookies) | M2 |
