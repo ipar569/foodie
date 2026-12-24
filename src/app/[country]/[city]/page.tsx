@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment, Suspense } from "react";
 import { AdSlot, shouldShowAdAt } from "@/components/AdSlot";
+import { SearchBox } from "@/components/SearchBox";
 import { COUNTRIES, getCity, getCountry } from "@/config/regions";
 import { RATING_LABELS } from "@/lib/ranking/score";
 import {
@@ -38,6 +39,7 @@ export default async function CityPage({ params, searchParams }: PageProps<"/[co
           ← {c.brand}
         </Link>
         <h1 className="mt-2 text-3xl font-bold text-stone-900">Best food in {ci.name}</h1>
+        <SearchBox country={c.code} city={ci.slug} cityName={ci.name} />
 
         <Suspense fallback={<ListSkeleton />}>
           <CityResults country={c.code} city={ci.slug} cityName={ci.name} searchParams={searchParams} />

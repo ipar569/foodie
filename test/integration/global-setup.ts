@@ -1,6 +1,7 @@
 /**
  * Runs once before the integration project: recreates the test database, applies
- * every migration in drizzle/ and loads the fixture. Needs Postgres + PostGIS:
+ * every migration in drizzle/, loads the fixture and a synthetic Auckland-sized city
+ * for performance tests (test/integration/bulk.ts). Needs Postgres + PostGIS:
  * `docker compose up -d` locally, a service container in CI.
  */
 import { fileURLToPath } from "node:url";
@@ -9,6 +10,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import * as schema from "@/db/schema";
 import { testDatabase } from "./db-url";
+import { seedBulkCity } from "./bulk";
 import { seedFixture } from "./fixture";
 
 const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
@@ -36,6 +38,7 @@ export default async function setup() {
     const db = drizzle(client, { schema });
     await migrate(db, { migrationsFolder });
     await seedFixture(db);
+    await seedBulkCity(db);
   } finally {
     await client.end();
   }

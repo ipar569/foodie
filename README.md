@@ -60,8 +60,9 @@ src/db/schema.ts          data model (places, dishes, reviews, lists, scores)
 src/lib/ranking/          Foodie Score + trending maths (with tests)
 src/lib/osm/              OpenStreetMap -> places/cuisines/dishes/suburbs (with tests)
 src/lib/queries/          cached DB queries for pages
+src/lib/search/           search and suggestions; GET /api/suggest serves the search box
 scripts/                  osm:fetch and db:seed
-test/integration/         integration test setup and fixture data
+test/integration/         integration test setup, fixture data and a synthetic Auckland-sized city for performance tests
 drizzle/                  SQL migrations
 ```
 

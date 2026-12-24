@@ -14,12 +14,9 @@
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import type { PlaceRow } from "@/lib/queries/city";
-import { cleanQuery, hasWords, MAX_QUERY_WORDS } from "./query";
+import { canSuggest, cleanQuery, hasWords, MAX_QUERY_WORDS } from "./query";
 
-export { cleanQuery, MAX_QUERY_LENGTH } from "./query";
-
-/** Shortest query, in letters and digits, that gets suggestions. */
-export const MIN_SUGGEST_LENGTH = 2;
+export { canSuggest, cleanQuery, MAX_QUERY_LENGTH, MIN_SUGGEST_LENGTH } from "./query";
 export const SUGGEST_LIMITS = { places: 5, dishes: 4, cuisines: 3, suburbs: 3 } as const;
 export const SEARCH_PAGE_SIZE = 20;
 /** Pages past this are served as this page, so a crafted URL can't ask for a huge offset. */
@@ -124,7 +121,7 @@ const inCity = (c: CityRef) => sql`ci.country_code = ${c.country} and ci.slug = 
  */
 export async function suggest(query: string, city: CityRef): Promise<Suggestions> {
   const q = cleanQuery(query);
-  if (q.replace(/[^\p{L}\p{N}]/gu, "").length < MIN_SUGGEST_LENGTH) return emptySuggestions();
+  if (!canSuggest(q)) return emptySuggestions();
   const t = toText(q);
   if (!t) return emptySuggestions();
 

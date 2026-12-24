@@ -27,7 +27,7 @@ PLAN.md, M3 is Phase 2, M4 is Phase 3.
 | Catalogue | Auckland from OpenStreetMap: 5,678 places, 360 suburbs |
 | Pages | Placeholder home page; `/nz`; `/nz/auckland` with cuisine and dish filters (query parameters) and ad slots |
 | Ranking | Foodie Score maths in `src/lib/ranking/score.ts` with tests; nothing computes or stores scores yet |
-| Search | `src/lib/search` (M1-04): accent-free full-text and trigram search over places, dishes, cuisines and suburbs; no suggestions route or results page yet |
+| Search | `src/lib/search` (M1-04): accent-free full-text and trigram search over places, dishes, cuisines and suburbs. Suggestions (M1-05): `GET /api/suggest` and the `SearchBox` combobox on the city page, p95 about 60 ms on seeded Auckland. No results page yet (M1-06) |
 | Hosting | None yet: runs locally only |
 
 ## Decisions each milestone needs
