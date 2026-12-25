@@ -9,7 +9,7 @@ describe("listCityPlaces", () => {
     expect(total).toBe(4);
   });
 
-  it("returns each place's suburb, score, cuisines, venue types and dishes", async () => {
+  it("returns each place's suburb, score, coordinates, cuisines, venue types and dishes", async () => {
     const { rows } = await listCityPlaces("nz", "auckland", {});
     expect(rows[0]).toEqual({
       shortId: "ramenya",
@@ -17,6 +17,8 @@ describe("listCityPlaces", () => {
       name: "Ramen Ya",
       suburb: "Ponsonby",
       score: 4.5,
+      lng: 174.76,
+      lat: -36.85,
       cuisines: ["Japanese"],
       venueTypes: [],
       dishes: ["Ramen"],

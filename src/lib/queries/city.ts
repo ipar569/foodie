@@ -26,6 +26,8 @@ export type PlaceRow = {
   name: string;
   suburb: string | null;
   score: number | null;
+  lng: number | null;
+  lat: number | null;
   cuisines: string[];
   venueTypes: string[];
   dishes: string[];
@@ -95,6 +97,8 @@ export async function listCityPlaces(
       p.name,
       a.name as suburb,
       s.score,
+      st_x(p.location) as lng,
+      st_y(p.location) as lat,
       coalesce(array_agg(distinct c.name) filter (where c.kind = 'cuisine'), '{}') as cuisines,
       coalesce(array_agg(distinct c.name) filter (where c.kind = 'venue_type'), '{}') as "venueTypes",
       coalesce(array_agg(distinct dh.name) filter (where dh.id is not null), '{}') as dishes,
@@ -130,6 +134,8 @@ export async function listCityPlaces(
       name: r.name,
       suburb: r.suburb,
       score: r.score,
+      lng: r.lng,
+      lat: r.lat,
       cuisines: r.cuisines,
       venueTypes: r.venueTypes,
       dishes: r.dishes,

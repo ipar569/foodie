@@ -29,6 +29,7 @@ PLAN.md, M3 is Phase 2, M4 is Phase 3.
 | Ranking | Foodie Score maths in `src/lib/ranking/score.ts` with tests; nothing computes or stores scores yet |
 | Search | `src/lib/search` (M1-04): accent-free full-text and trigram search over places, dishes, cuisines and suburbs. Suggestions (M1-05): `GET /api/suggest` and the `SearchBox` combobox on the city page, p95 about 60 ms on seeded Auckland. No results page yet (M1-06) |
 | Hours | `src/lib/hours` (M1-07): OSM `opening_hours` parsed for the common cases (1,454 of 1,461 Auckland values) into `place.hours` with source and licence; "open now" in the city's time zone; NZ public holidays (with Auckland Anniversary and Matariki) say "check with the venue". Nothing shows it yet (M1-06, M1-10) |
+| Map | `src/components/PlaceMap.tsx` (M1-09): MapLibre with OpenFreeMap tiles (style URL in `src/config/map.ts`), markers for our own places only, tile attribution kept. Loads on "Show map", so first load and LCP are unchanged. On the city page now; the place and search pages reuse it (M1-10, M1-06) |
 | Hosting | None yet: runs locally only |
 
 ## Decisions each milestone needs
