@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment, Suspense } from "react";
 import { AdSlot, shouldShowAdAt } from "@/components/AdSlot";
+import { PlaceMap } from "@/components/PlaceMap";
 import { SearchBox } from "@/components/SearchBox";
 import { COUNTRIES, getCity, getCountry } from "@/config/regions";
+import { toPoints } from "@/lib/map";
 import { RATING_LABELS } from "@/lib/ranking/score";
 import {
   PAGE_SIZE,
@@ -149,6 +151,8 @@ async function CityResults({
           Foodie Scores appear once reviews come in. Until then, places with the most complete info are listed first.
         </p>
       )}
+
+      <PlaceMap points={toPoints(rows)} />
 
       {rows.length === 0 ? (
         <p className="mt-8 text-stone-500">No places found.</p>
