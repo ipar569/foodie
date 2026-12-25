@@ -40,7 +40,6 @@ Work waits on these. The recommendation in DECISIONS.md is assumed unless the ow
 | 6 Hosting, 7 Database | M1-01 hosted preview | **start of M1** (proposed: earlier than the M2 in DECISIONS.md, so we deploy in week one as the foundation's deployment standard asks) |
 | 3 Launch city | M1-14 more cities | mid M1 |
 | 4 Place catalogue | M1-15 Foursquare gap-fill | mid M1 |
-| 8 Maps | M1-09 maps | early M1 |
 | 10 Search | M1-04 search module | early M1 |
 | 1 Brand and domain | M2-02 custom domain, M2-07 legal pages | start of M2 |
 | 2 Repo private | M2-05 ads | before monetisation work (see the note below) |
@@ -82,7 +81,7 @@ suburb, cuisine and dish pages. No accounts, no ads served, no Google data.
 | # | Item | Size | Done when | Depends on |
 |---|---|---|---|---|
 | M1-08 | **Layout and design basics**: header with the search box, footer with data attribution (OSM ©), 404 and error pages, responsive grid, colour and type scale | M | Lighthouse accessibility ≥ 95 on home, city and place pages | |
-| M1-09 | **Map component**: MapLibre with OpenFreeMap tiles, loaded only when shown, markers for our own places | S | Map renders on the place and search pages without slowing first load (LCP unchanged) | decision 8 |
+| M1-09 | **Map component**: MapLibre with OpenFreeMap tiles, loaded only when shown, markers for our own places | S | Map renders on the place and search pages without slowing first load (LCP unchanged) | decision 8 (agreed, [ADR 0002](adr/0002-maps.md)) |
 | M1-10 | **Place page** `/place/<slug>-<shortid>`: name, address, hours, cuisine, dishes, price, map, nearby places; `Restaurant` structured data; canonical URL | M | E2E opens a place from search; Google's Rich Results Test passes | M1-07, M1-09 |
 | M1-11 | **Browse routes as paths** for SEO: suburb `/nz/auckland/ponsonby`, cuisine `/nz/auckland/cuisine/japanese`, dish `/nz/auckland/dish/ramen`; today's query-parameter filters redirect to them | M | Old URLs return 308 to the new ones; each page has its own title and description | |
 | M1-12 | **Home page, search first**: search box, location chip (city picker, "Near me" with permission), quick chips for popular dishes and cuisines, and a widget slot list read from per-city config | M | Search works before widgets load (they stream in); config change reorders widgets without code changes | M1-05 |
