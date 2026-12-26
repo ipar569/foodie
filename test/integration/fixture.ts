@@ -72,7 +72,8 @@ export async function seedFixture(db: Db) {
       // Highest score: first.
       place("ramenya", "Ramen Ya", { areaId: ponsonby.id, address: "1 Ponsonby Rd", website: "https://ramen.example" }),
       // Lower score: second.
-      place("pizzapl", "Pizza Place", { areaId: mtEden.id }),
+      // About 900 m east of the others: second in Ramen Ya's "nearby".
+      place("pizzapl", "Pizza Place", { areaId: mtEden.id, location: point(174.77, -36.85) }),
       // No score, but website + hours + address: ranks above a bare place.
       place("cornercf", "Corner Cafe", {
         address: "2 Queen St",
@@ -80,7 +81,8 @@ export async function seedFixture(db: Db) {
         hours: toPlaceHours("Mo-Fr 07:00-15:00", "osm", "ODbL-1.0"),
       }),
       // No score, no details: last, even though its name sorts first.
-      place("aardvark", "Aardvark Eats"),
+      // About 12 km away: outside the 2 km "nearby" radius.
+      place("aardvark", "Aardvark Eats", { location: point(174.89, -36.85) }),
       // Closed: never listed.
       place("closedsu", "Closed Sushi", { status: "closed" }),
       // Other city: never listed for Auckland.
