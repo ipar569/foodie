@@ -10,7 +10,7 @@ import { placeHoursStatus, statusText, type HoursStatus, type PlaceHours } from 
 
 const TONE: Record<HoursStatus["state"], string> = {
   open: "text-green-700",
-  closed: "text-stone-600",
+  closed: "text-body",
   unknown: "text-amber-700",
 };
 

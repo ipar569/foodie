@@ -14,8 +14,30 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/*
+ * Design tokens. Use these names, not raw palette shades, for text, links and lines, so every
+ * page passes WCAG AA contrast (4.5:1 for body text) on white and on the stone-50 footer.
+ * Ratios are against white. See docs/design.md for the type scale and layout rules.
+ */
+@theme {
+  --color-ink: #1c1917; /* stone-900, 17:1: headings, primary text */
+  --color-body: #57534e; /* stone-600, 7.6:1: paragraphs */
+  --color-muted: #78716c; /* stone-500, 4.8:1: the lightest text allowed */
+  --color-line: #e7e5e4; /* stone-200: borders and dividers (not text) */
+  --color-brand: #c2410c; /* orange-700, 5.2:1: links, scores, filled chips with white text */
+  --color-brand-strong: #9a3412; /* orange-800: hover on brand */
+  --color-brand-soft: #fff7ed; /* orange-50: tinted panels */
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* A visible focus ring on every interactive element reached by keyboard. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
 }

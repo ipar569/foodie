@@ -38,11 +38,11 @@ export async function generateMetadata({ params }: PageProps<"/place/[slug]">): 
 
 export default function PlacePage({ params }: PageProps<"/place/[slug]">) {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <Suspense fallback={<PlaceSkeleton />}>
         <PlaceContent params={params} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 
@@ -92,11 +92,11 @@ async function PlaceContent({ params }: { params: Params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }} />
 
       <article className="min-w-0">
-        <nav aria-label="Breadcrumb" className="text-sm text-stone-500">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted">
           <ol className="flex flex-wrap gap-1">
             {country && (
               <li>
-                <Link href={`/${country.code}`} className="hover:text-orange-600">
+                <Link href={`/${country.code}`} className="hover:text-brand">
                   {country.brand}
                 </Link>
                 <span aria-hidden> › </span>
@@ -104,7 +104,7 @@ async function PlaceContent({ params }: { params: Params }) {
             )}
             {city && place.city && (
               <li>
-                <Link href={cityHref(city)} className="hover:text-orange-600">
+                <Link href={cityHref(city)} className="hover:text-brand">
                   {place.city.name}
                 </Link>
                 {place.suburb && <span aria-hidden> › </span>}
@@ -114,8 +114,8 @@ async function PlaceContent({ params }: { params: Params }) {
           </ol>
         </nav>
 
-        <h1 className="mt-2 text-3xl font-bold text-stone-900">{place.name}</h1>
-        <p className="mt-1 text-stone-600">
+        <h1 className="mt-2 text-3xl font-bold text-ink">{place.name}</h1>
+        <p className="mt-1 text-body">
           {[...kinds, price].filter(Boolean).join(" · ")}
           {place.suburb ? `${kinds.length || price ? " · " : ""}${place.suburb.name}` : ""}
         </p>
@@ -126,24 +126,24 @@ async function PlaceContent({ params }: { params: Params }) {
           </p>
         )}
 
-        <div className="mt-6 flex items-center gap-4 rounded-xl border border-stone-200 p-4">
+        <div className="mt-6 flex items-center gap-4 rounded-xl border border-line p-4">
           {place.score != null ? (
             <>
-              <span className="text-3xl font-bold text-orange-600">{place.score.toFixed(2)}</span>
-              <span className="text-sm text-stone-600">
+              <span className="text-3xl font-bold text-brand">{place.score.toFixed(2)}</span>
+              <span className="text-sm text-body">
                 Foodie Score from {place.reviewCount.toLocaleString(locale)}{" "}
                 {place.reviewCount === 1 ? "review" : "reviews"}
               </span>
             </>
           ) : (
-            <span className="text-sm text-stone-600">
+            <span className="text-sm text-body">
               Not rated yet. Foodie Scores appear once reviews come in.
             </span>
           )}
         </div>
 
         <section className="mt-8">
-          <h2 className="text-lg font-semibold text-stone-900">Hours</h2>
+          <h2 className="text-lg font-semibold text-ink">Hours</h2>
           {place.hours ? (
             <Hours
               hours={place.hours}
@@ -152,26 +152,26 @@ async function PlaceContent({ params }: { params: Params }) {
               locale={locale}
             />
           ) : (
-            <p className="mt-2 text-sm text-stone-500">No opening hours listed. Check with the venue.</p>
+            <p className="mt-2 text-sm text-muted">No opening hours listed. Check with the venue.</p>
           )}
         </section>
 
         <section className="mt-8">
-          <h2 className="text-lg font-semibold text-stone-900">Details</h2>
+          <h2 className="text-lg font-semibold text-ink">Details</h2>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             {place.address && (
               <>
-                <dt className="text-stone-500">Address</dt>
-                <dd className="text-stone-900">{place.address}</dd>
+                <dt className="text-muted">Address</dt>
+                <dd className="text-ink">{place.address}</dd>
               </>
             )}
             {place.phone && (
               <>
-                <dt className="text-stone-500">Phone</dt>
+                <dt className="text-muted">Phone</dt>
                 <dd>
                   <a
                     href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}
-                    className="text-orange-600 hover:underline"
+                    className="text-brand hover:underline"
                   >
                     {place.phone}
                   </a>
@@ -180,20 +180,20 @@ async function PlaceContent({ params }: { params: Params }) {
             )}
             {website && (
               <>
-                <dt className="text-stone-500">Website</dt>
+                <dt className="text-muted">Website</dt>
                 <dd className="min-w-0 truncate">
-                  <a href={website} rel="noopener nofollow" className="text-orange-600 hover:underline">
+                  <a href={website} rel="noopener nofollow" className="text-brand hover:underline">
                     {websiteText(website)}
                   </a>
                 </dd>
               </>
             )}
-            <dt className="text-stone-500">Directions</dt>
+            <dt className="text-muted">Directions</dt>
             <dd>
               <a
                 href={`https://www.openstreetmap.org/directions?to=${place.lat},${place.lng}`}
                 rel="noopener"
-                className="text-orange-600 hover:underline"
+                className="text-brand hover:underline"
               >
                 Get directions
               </a>
@@ -203,13 +203,13 @@ async function PlaceContent({ params }: { params: Params }) {
 
         {(place.cuisines.length > 0 || place.dishes.length > 0) && city && (
           <section className="mt-8">
-            <h2 className="text-lg font-semibold text-stone-900">Cuisine and dishes</h2>
+            <h2 className="text-lg font-semibold text-ink">Cuisine and dishes</h2>
             <ul className="mt-2 flex flex-wrap gap-2">
               {place.cuisines.map((c) => (
                 <li key={`c-${c.slug}`}>
                   <Link
                     href={cuisineHref(city, c.slug)}
-                    className="inline-block rounded-full border border-stone-200 px-3 py-1 text-sm text-stone-700 hover:border-orange-400"
+                    className="inline-block rounded-full border border-line px-3 py-1 text-sm text-stone-700 hover:border-orange-400"
                   >
                     {c.name}
                   </Link>
@@ -230,14 +230,6 @@ async function PlaceContent({ params }: { params: Params }) {
         )}
 
         <PlaceMap points={[{ id: place.shortId, name: place.name, lng: place.lng, lat: place.lat }]} />
-
-        <p className="mt-10 text-xs text-stone-400">
-          Place data ©{" "}
-          <a href="https://www.openstreetmap.org/copyright" className="underline" rel="noopener">
-            OpenStreetMap contributors
-          </a>{" "}
-          (ODbL).
-        </p>
       </article>
 
       <aside>
@@ -263,8 +255,8 @@ function Hours({
   if (!hours.week) {
     return (
       <>
-        <p className="mt-2 text-sm text-stone-900">{hours.raw}</p>
-        <p className="mt-1 text-xs text-stone-500">Shown as listed. Check with the venue.</p>
+        <p className="mt-2 text-sm text-ink">{hours.raw}</p>
+        <p className="mt-1 text-xs text-muted">Shown as listed. Check with the venue.</p>
       </>
     );
   }
@@ -277,15 +269,15 @@ function Hours({
         <tbody>
           {weekLines(hours.week, locale).map((l) => (
             <tr key={l.days}>
-              <th scope="row" className="pr-6 text-left font-normal text-stone-500">
+              <th scope="row" className="pr-6 text-left font-normal text-muted">
                 {l.days}
               </th>
-              <td className="text-stone-900">{l.times}</td>
+              <td className="text-ink">{l.times}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-stone-500">
+      <p className="mt-2 text-xs text-muted">
         {PUBLIC_HOLIDAY_NOTE}.{hours.exceptions ? " Hours differ on some dates." : ""}
       </p>
     </>
@@ -295,27 +287,24 @@ function Hours({
 async function Nearby({ shortId, locale }: { shortId: string; locale: string }) {
   const nearby = await getNearbyPlaces(shortId);
   return (
-    <section className="rounded-xl border border-stone-200 p-4">
-      <h2 className="font-semibold text-stone-900">Nearby</h2>
+    <section className="rounded-xl border border-line p-4">
+      <h2 className="font-semibold text-ink">Nearby</h2>
       {nearby.length === 0 ? (
-        <p className="mt-2 text-sm text-stone-500">No other places within {distanceText(NEARBY_RADIUS)}.</p>
+        <p className="mt-2 text-sm text-muted">No other places within {distanceText(NEARBY_RADIUS)}.</p>
       ) : (
         <ul className="mt-2 space-y-3">
           {nearby.map((n) => (
             <li key={n.shortId} className="flex items-baseline justify-between gap-3 text-sm">
               <span className="min-w-0">
-                <Link
-                  href={placeHref(n)}
-                  className="block truncate font-medium text-stone-900 hover:text-orange-600"
-                >
+                <Link href={placeHref(n)} className="block truncate font-medium text-ink hover:text-brand">
                   {n.name}
                 </Link>
-                <span className="text-stone-500">
+                <span className="text-muted">
                   {[n.suburb, distanceText(n.distance)].filter(Boolean).join(" · ")}
                 </span>
               </span>
               {n.score != null && (
-                <span className="font-semibold text-orange-600">
+                <span className="font-semibold text-brand">
                   {n.score.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               )}
