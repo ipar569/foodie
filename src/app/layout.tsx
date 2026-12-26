@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { siteUrl } from "@/lib/links";
+import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,6 +20,9 @@ export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: "Foodie: find the best food, dish by dish",
   description: "Trusted, credibility-weighted rankings of places and dishes. Launching in New Zealand.",
+  // Defaults for pages that set none of their own (pages use pageMetadata in src/lib/seo.ts).
+  openGraph: { siteName: SITE_NAME, type: "website", images: [DEFAULT_OG_IMAGE] },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,5 +1,13 @@
 import Link from "next/link";
 import { COUNTRIES } from "@/config/regions";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Foodie: find the best food, dish by dish",
+  description:
+    "Trusted rankings of places and dishes: find the best spots for a dish, a cuisine or a suburb. Launching in New Zealand.",
+  path: "/",
+});
 
 export default function Home() {
   return (

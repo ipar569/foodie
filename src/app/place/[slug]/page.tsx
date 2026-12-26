@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { OpenNow } from "@/components/OpenNow";
 import { PlaceMap } from "@/components/PlaceMap";
 import { getCountry } from "@/config/regions";
 import { PUBLIC_HOLIDAY_NOTE, weekLines, type PlaceHours } from "@/lib/hours";
-import { absoluteUrl, cityHref, cuisineHref, dishHref, parsePlaceParam, placeHref } from "@/lib/links";
+import { absoluteUrl, cityHref, cuisineHref, dishHref, parsePlaceParam, placeHref, suburbHref } from "@/lib/links";
 import { distanceText, jsonLdText, placeJsonLd, priceText, safeWebsite, websiteText } from "@/lib/place";
 import { hasDatabase } from "@/lib/queries/city";
 import { getNearbyPlaces, getPlace, NEARBY_RADIUS, type PlaceDetail } from "@/lib/queries/place";
+import { pageMetadata } from "@/lib/seo";
 
 type Params = PageProps<"/place/[slug]">["params"];
 
@@ -27,13 +29,16 @@ export async function generateMetadata({ params }: PageProps<"/place/[slug]">): 
   if (!place) return {};
   const where = locality(place);
   const kinds = [...place.cuisines, ...place.venueTypes].map((c) => c.name.toLowerCase());
-  return {
+  return pageMetadata({
     title: `${place.name}${where ? `, ${where}` : ""}: hours, map & dishes | Foodie`,
     description:
       `${place.name}${kinds.length ? ` (${kinds.slice(0, 3).join(", ")})` : ""}${where ? ` in ${where}` : ""}. ` +
       "Opening hours, address, map and nearby places to eat.",
-    alternates: { canonical: placeHref(place) },
-  };
+    path: placeHref(place),
+    ownImage: true,
+    // A closed place keeps its page for old links, but drops out of search results.
+    noindex: place.status === "closed",
+  });
 }
 
 export default function PlacePage({ params }: PageProps<"/place/[slug]">) {
@@ -92,27 +97,16 @@ async function PlaceContent({ params }: { params: Params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }} />
 
       <article className="min-w-0">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
-          <ol className="flex flex-wrap gap-1">
-            {country && (
-              <li>
-                <Link href={`/${country.code}`} className="hover:text-brand">
-                  {country.brand}
-                </Link>
-                <span aria-hidden> › </span>
-              </li>
-            )}
-            {city && place.city && (
-              <li>
-                <Link href={cityHref(city)} className="hover:text-brand">
-                  {place.city.name}
-                </Link>
-                {place.suburb && <span aria-hidden> › </span>}
-              </li>
-            )}
-            {place.suburb && <li>{place.suburb.name}</li>}
-          </ol>
-        </nav>
+        <Breadcrumbs
+          crumbs={[
+            { name: "Foodie", path: "/" },
+            ...(country ? [{ name: country.brand, path: `/${country.code}` }] : []),
+            ...(city && place.city ? [{ name: place.city.name, path: cityHref(city) }] : []),
+            ...(city && place.suburb ? [{ name: place.suburb.name, path: suburbHref(city, place.suburb.slug) }] : []),
+            { name: place.name },
+          ]}
+          path={canonical}
+        />
 
         <h1 className="mt-2 text-3xl font-bold text-ink">{place.name}</h1>
         <p className="mt-1 text-body">

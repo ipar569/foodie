@@ -15,8 +15,8 @@ const auckland = { country: "nz", city: "auckland" };
 describe("links", () => {
   it("builds city, dish, cuisine and suburb links", () => {
     expect(cityHref(auckland)).toBe("/nz/auckland");
-    expect(dishHref(auckland, "ramen")).toBe("/nz/auckland?dish=ramen");
-    expect(cuisineHref(auckland, "japanese")).toBe("/nz/auckland?cuisine=japanese");
+    expect(dishHref(auckland, "ramen")).toBe("/nz/auckland/dish/ramen");
+    expect(cuisineHref(auckland, "japanese")).toBe("/nz/auckland/cuisine/japanese");
     expect(suburbHref(auckland, "mt-eden")).toBe("/nz/auckland/mt-eden");
   });
 

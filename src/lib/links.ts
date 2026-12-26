@@ -18,13 +18,13 @@ export const absoluteUrl = (path: string) => new URL(path, siteUrl()).href;
 
 export const cityHref = (c: CityRef) => `/${seg(c.country)}/${seg(c.city)}`;
 
-/** The city list filtered to a dish. Moves to /<country>/<city>/dish/<slug> in M1-11. */
-export const dishHref = (c: CityRef, slug: string) => `${cityHref(c)}?dish=${seg(slug)}`;
+/** Best places for a dish in a city. */
+export const dishHref = (c: CityRef, slug: string) => `${cityHref(c)}/dish/${seg(slug)}`;
 
-/** The city list filtered to a cuisine. Moves to /<country>/<city>/cuisine/<slug> in M1-11. */
-export const cuisineHref = (c: CityRef, slug: string) => `${cityHref(c)}?cuisine=${seg(slug)}`;
+/** Best places for a cuisine in a city. */
+export const cuisineHref = (c: CityRef, slug: string) => `${cityHref(c)}/cuisine/${seg(slug)}`;
 
-/** Suburb page, built in M1-11. */
+/** Best places in a suburb. */
 export const suburbHref = (c: CityRef, slug: string) => `${cityHref(c)}/${seg(slug)}`;
 
 /** Place page: `/place/<slug>-<shortid>`, or `/place/<shortid>` for a place without a slug. */

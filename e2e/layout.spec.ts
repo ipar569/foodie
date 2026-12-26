@@ -6,6 +6,9 @@ const PAGES = [
   ["home", "/"],
   ["country", "/nz"],
   ["city", "/nz/auckland"],
+  ["suburb", "/nz/auckland/ponsonby"],
+  ["cuisine", "/nz/auckland/cuisine/japanese"],
+  ["dish", "/nz/auckland/dish/ramen"],
   ["place", "/place/ramenya-ramenya"],
   ["404", "/no-such-page"],
 ] as const;
@@ -22,17 +25,28 @@ for (const [name, path] of PAGES) {
   });
 }
 
-test("an unknown URL gets the not-found page inside the site layout, kept out of search", async ({
+test("an unknown country gets a real 404 with the not-found page inside the site layout", async ({
   page,
 }) => {
-  // "/no-such-page" matches the /[country] route, whose notFound() runs at request time: with
-  // Cache Components the status is 200 once the shell has streamed, so `noindex` is what keeps
-  // it out of search. A proxy check (M1-11, with the 308 redirects) will make it a real 404.
-  await page.goto("/no-such-page");
-  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+  // "/no-such-page" would match the /[country] route; src/proxy.ts answers it before rendering.
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
+});
+
+test("a city that isn't live yet returns a 404 status", async ({ page }) => {
+  const response = await page.goto("/nz/wellington");
+  expect(response?.status()).toBe(404);
+});
+
+test("an unknown suburb gets the not-found page, kept out of search", async ({ page }) => {
+  // Suburbs live in the database, which the proxy doesn't read: the page's own notFound() runs
+  // after the shell has streamed, so the status is 200 and `noindex` keeps it out of search.
+  await page.goto("/nz/auckland/no-such-suburb");
+  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
 });
 
 test("a URL no route matches returns a 404 status", async ({ page }) => {

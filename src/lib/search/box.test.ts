@@ -21,10 +21,10 @@ describe("toGroups", () => {
     );
     expect(groups.map((g) => g.label)).toEqual(["Dishes", "Places", "Cuisines", "Suburbs"]);
     expect(groups.flatMap((g) => g.options)).toEqual([
-      { kind: "dish", label: "Ramen", detail: null, href: "/nz/auckland?dish=ramen", index: 0 },
+      { kind: "dish", label: "Ramen", detail: null, href: "/nz/auckland/dish/ramen", index: 0 },
       { kind: "place", label: "Ramen Ya", detail: "Ponsonby", href: "/place/ramen-ya-ramenya", index: 1 },
       { kind: "place", label: "Ramen Bar", detail: null, href: "/place/ramen-bar-x1", index: 2 },
-      { kind: "cuisine", label: "Japanese", detail: null, href: "/nz/auckland?cuisine=japanese", index: 3 },
+      { kind: "cuisine", label: "Japanese", detail: null, href: "/nz/auckland/cuisine/japanese", index: 3 },
       { kind: "suburb", label: "Ponsonby", detail: null, href: "/nz/auckland/ponsonby", index: 4 },
     ]);
   });
