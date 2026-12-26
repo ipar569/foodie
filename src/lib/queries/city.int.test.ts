@@ -3,9 +3,10 @@ import { getCityOverview, listCityPlaces } from "./city";
 
 // Data: test/integration/fixture.ts
 describe("listCityPlaces", () => {
-  it("lists open places in the city, by score, then completeness, then name", async () => {
+  it("lists open places in the city, by score, then editorial rank, then completeness, then name", async () => {
     const { rows, total } = await listCityPlaces("nz", "auckland", {});
-    expect(rows.map((r) => r.name)).toEqual(["Ramen Ya", "Pizza Place", "Corner Cafe", "Aardvark Eats"]);
+    // Aardvark Eats has no score and no details, but it is an editorial pick.
+    expect(rows.map((r) => r.name)).toEqual(["Ramen Ya", "Pizza Place", "Aardvark Eats", "Corner Cafe"]);
     expect(total).toBe(4);
   });
 

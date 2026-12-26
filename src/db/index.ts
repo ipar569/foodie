@@ -1,4 +1,5 @@
-import { drizzle } from "drizzle-orm/postgres-js";
+import type { PgDatabase } from "drizzle-orm/pg-core";
+import { drizzle, type PostgresJsQueryResultHKT } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
@@ -12,3 +13,6 @@ export function db() {
   _db ??= drizzle(postgres(url, { max: 5 }), { schema });
   return _db;
 }
+
+/** The database or a transaction on it, for code that works on either (jobs, seeding, tests). */
+export type Db = PgDatabase<PostgresJsQueryResultHKT, typeof schema>;

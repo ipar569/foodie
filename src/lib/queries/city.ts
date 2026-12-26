@@ -107,6 +107,8 @@ export async function listCityPlaces(
     join city ci on ci.id = p.city_id
     left join area a on a.id = p.area_id
     left join place_score s on s.place_id = p.id
+    left join dish_score ds on ${dish ?? null}::text is not null and ds.place_id = p.id
+      and ds.dish_id = (select id from dish where slug = ${dish ?? null})
     left join place_category pc on pc.place_id = p.id
     left join category c on c.id = pc.category_id
     left join place_dish pd on pd.place_id = p.id
@@ -118,10 +120,14 @@ export async function listCityPlaces(
       and (${dish ?? null}::text is null or exists (
         select 1 from place_dish pd2 join dish d2 on d2.id = pd2.dish_id
         where pd2.place_id = p.id and d2.slug = ${dish ?? null}))
-    group by p.id, a.name, s.score
+    group by p.id, a.name, s.score, s.editorial_rank, ds.score
     order by
+      -- Filtered by dish: the dish's own score first (empty until reviews arrive, M3).
+      ds.score desc nulls last,
       s.score desc nulls last,
-      -- Until reviews arrive: places with more complete info first (an allowed, first-party signal).
+      -- Until reviews arrive, editorial picks (best list position first), then places with more
+      -- complete info (allowed, first-party signals). See docs/RANKING.md.
+      s.editorial_rank nulls last,
       ((p.website is not null)::int + (p.hours is not null)::int + (p.address is not null)::int
         + (count(c.id) filter (where c.kind = 'cuisine') > 0)::int) desc,
       p.name

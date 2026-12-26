@@ -1,0 +1,21 @@
+{
+  "slug": "auckland-inner-city-bakeries",
+  "title": "Inner-city bakeries",
+  "country": "nz",
+  "city": "auckland",
+  "blurb": "Sourdough, pastries and a good loaf for the weekend, within a short drive of the city centre.",
+  "places": [
+    {
+      "id": "yyoowcsh",
+      "source": "osm:node/8490717686",
+      "name": "Daily Bread",
+      "note": "The Freemans Bay shop."
+    },
+    { "id": "wlow413c", "source": "osm:node/13751603601", "name": "Workshop - Bread Company" },
+    { "id": "cq3o0jya", "source": "osm:node/13778913403", "name": "Copain" },
+    { "id": "7xagb1ho", "source": "osm:node/13289921650", "name": "Maison des Lys" },
+    { "id": "ubdz6zuu", "source": "osm:node/5419463531", "name": "Wild Wheat" },
+    { "id": "ool8lqpp", "source": "osm:node/5116587390", "name": "Florets" },
+    { "id": "yc1n66g3", "source": "osm:node/2632013310", "name": "Pandoro Panetteria" }
+  ]
+}

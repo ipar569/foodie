@@ -47,7 +47,9 @@ After changing `src/db/schema.ts`, run `npm run db:generate` to create a new mig
 | `npm run test:e2e` | E2E tests (Playwright, `e2e/*.spec.ts`): rebuilds a throwaway `foodie_e2e` database from the fixture, builds the app and runs it on port 3200, then tests desktop and phone sizes, including an axe accessibility check per page. First time: `npx playwright install chromium` |
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm run build` | Production build |
-| `npm run osm:fetch` / `npm run db:seed` | Refresh place data from OpenStreetMap |
+| `npm run osm:fetch` / `npm run db:seed` | Refresh place data from OpenStreetMap. A city's first seed is its baseline; places that appear in later seeds feed "New openings" |
+| `npm run scores:compute` | Recompute `place_score` and `dish_score` from reviews and editorial picks; safe to re-run (docs/RANKING.md) |
+| `npm run lists:check` | Check the editorial lists in `content/lists/` against the database: fails if a pick is missing, closed or in another city |
 | `npm run db:studio` | Browse the DB |
 
 ## Project layout

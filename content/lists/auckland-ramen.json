@@ -1,0 +1,20 @@
+{
+  "slug": "auckland-ramen",
+  "title": "Ramen around Auckland",
+  "country": "nz",
+  "city": "auckland",
+  "blurb": "Six ramen shops to start with, from the city centre out to the North Shore and the east.",
+  "places": [
+    { "id": "r4doc3mk", "source": "osm:node/11258963055", "name": "Daruma Ramen" },
+    { "id": "ap59xxmk", "source": "osm:node/4814853892", "name": "Tanpopo Ramen" },
+    { "id": "zb1e7617", "source": "osm:node/993409542", "name": "Ramen Do" },
+    { "id": "xijyf7x0", "source": "osm:node/3979294993", "name": "Genzui Ramen Bar" },
+    {
+      "id": "1tjji89i",
+      "source": "osm:node/8322342307",
+      "name": "Ajisen Ramen",
+      "note": "The Newmarket branch."
+    },
+    { "id": "mmlc2wwv", "source": "osm:node/9347654483", "name": "Ramen Ippudo" }
+  ]
+}

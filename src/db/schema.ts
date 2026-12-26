@@ -117,7 +117,12 @@ export const places = pgTable(
     website: text("website"),
     priceLevel: smallint("price_level"), // 1-4
     status: placeStatus("status").default("open").notNull(),
-    openedOn: date("opened_on"), // powers "New openings"
+    openedOn: date("opened_on"), // from the source when known (OSM start_date); powers "New openings"
+    /**
+     * When a catalogue refresh first found this place; powers "New openings" when `opened_on` is
+     * unknown. Null for places in a city's first import: they were already there, opened who knows when.
+     */
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }),
     hours: jsonb("hours"), // PlaceHours (src/lib/hours): OSM, or owner-supplied once claimed
     claimedByUserId: uuid("claimed_by_user_id"),
     ...timestamps,
@@ -274,15 +279,34 @@ export const savedListItems = pgTable(
 
 /* ------------------------ Scores & engagement ------------------------ */
 
-/** Materialised Foodie Score, recomputed nightly. See docs/RANKING.md. */
+/**
+ * Materialised Foodie Score, written by `npm run scores:compute` (src/lib/ranking/job.ts) for
+ * places with reviews or an editorial pick. See docs/RANKING.md.
+ */
 export const placeScores = pgTable("place_score", {
   placeId: uuid("place_id").primaryKey().references(() => places.id, { onDelete: "cascade" }),
   score: real("score"), // null = not enough reviews yet
   weightTotal: real("weight_total").notNull(),
   reviewCount: integer("review_count").notNull(),
+  /** Best 1-based position in any editorial list (content/lists); null = not picked. Ranks after score. */
+  editorialRank: integer("editorial_rank"),
   trend: real("trend"),
   computedAt: timestamp("computed_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/** Foodie Score for one dish at one place, from dish ratings in reviews. Same job and formula. */
+export const dishScores = pgTable(
+  "dish_score",
+  {
+    placeId: uuid("place_id").notNull().references(() => places.id, { onDelete: "cascade" }),
+    dishId: uuid("dish_id").notNull().references(() => dishes.id, { onDelete: "cascade" }),
+    score: real("score"), // null = not enough ratings yet
+    weightTotal: real("weight_total").notNull(),
+    reviewCount: integer("review_count").notNull(),
+    computedAt: timestamp("computed_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.placeId, t.dishId] }), index("dish_score_dish_idx").on(t.dishId)],
+);
 
 export const engagementType = pgEnum("engagement_type", ["view", "save", "list_add", "share", "review"]);
 
