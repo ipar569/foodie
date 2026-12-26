@@ -66,7 +66,7 @@ export async function seedFixture(db: Db) {
     ...extra,
   });
 
-  const [ramenYa, pizzaPlace, cornerCafe, , closedSushi, wellingtonRamen] = await db
+  const [ramenYa, pizzaPlace, cornerCafe, aardvark, closedSushi, wellingtonRamen] = await db
     .insert(s.places)
     .values([
       // Highest score: first.
@@ -74,13 +74,13 @@ export async function seedFixture(db: Db) {
       // Lower score: second.
       // About 900 m east of the others: second in Ramen Ya's "nearby".
       place("pizzapl", "Pizza Place", { areaId: mtEden.id, location: point(174.77, -36.85) }),
-      // No score, but website + hours + address: ranks above a bare place.
+      // No score, but website + hours + address: ranks above a bare place that isn't an editorial pick.
       place("cornercf", "Corner Cafe", {
         address: "2 Queen St",
         website: "https://cafe.example",
         hours: toPlaceHours("Mo-Fr 07:00-15:00", "osm", "ODbL-1.0"),
       }),
-      // No score, no details: last, even though its name sorts first.
+      // No score, no details, but an editorial pick: above Corner Cafe in city lists.
       // About 12 km away: outside the 2 km "nearby" radius.
       place("aardvark", "Aardvark Eats", { location: point(174.89, -36.85) }),
       // Closed: never listed.
@@ -111,5 +111,6 @@ export async function seedFixture(db: Db) {
     { placeId: ramenYa.id, score: 4.5, weightTotal: 10, reviewCount: 10 },
     { placeId: pizzaPlace.id, score: 3.9, weightTotal: 8, reviewCount: 8 },
     { placeId: wellingtonRamen.id, score: 4.9, weightTotal: 12, reviewCount: 12 },
+    { placeId: aardvark.id, score: null, weightTotal: 0, reviewCount: 0, editorialRank: 1 },
   ]);
 }

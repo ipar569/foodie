@@ -35,6 +35,22 @@ Implemented in [`src/lib/ranking/score.ts`](../src/lib/ranking/score.ts), with t
 4. **Display**: two decimals (e.g. **3.62**), with a confidence indicator based on `Σ w`.
    Places with total weight below a threshold show "Not enough reviews yet" instead of a score.
 
+## Score job
+
+`npm run scores:compute` ([`src/lib/ranking/job.ts`](../src/lib/ranking/job.ts)) rewrites `place_score` and
+`dish_score` in one transaction, so it is safe to re-run and readers never see a half-written table.
+
+- **Reviews**: `visible` reviews count; `flagged` ones are kept with weight 0; anything else (removed, pending) is
+  left out. A reviewer's stats (review count, rating spread) come from the same counted reviews, and their account
+  age from `app_user.created_at`. Until M3 there are no reviews, so every score is empty.
+- **Editorial picks**: a place's `editorial_rank` is its best (1-based) position in any list in `content/lists/`.
+  Picks that are missing, closed or in another city are reported and skipped (`npm run lists:check` fails on them).
+- **Rows**: one `place_score` row per place with reviews or a pick, one `dish_score` row per dish rated at a place.
+- **Priors**: the default prior (3.0) for now; city/cuisine and dish-in-city priors come with the live score (M3-06).
+
+City lists sort by **Foodie Score, then editorial rank, then data completeness** (website, hours, address, cuisine),
+then name. Filtered by a dish, the dish's own score comes first.
+
 ## Dish scores
 
 The same formula applied to dish-level ratings, with the prior `m` = the average for that **dish type in that city**

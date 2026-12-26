@@ -86,6 +86,11 @@ Ours will be too:
   Every place keeps an `external_ref` (`source = osm`, `licence = ODbL-1.0`), and pages credit OSM.
   Opening hours from OSM are stored in `place.hours` with `source` and `licence` too, and owner-supplied
   hours replace them once a listing is claimed. On public holidays we show "check with the venue", never a guess.
+- **New openings**: OSM rarely has an opening date (`start_date`, ~0.3% of Auckland places), so `place.opened_on`
+  is set when it does and `place.first_seen_at` records when a later catalogue refresh first found a place. A
+  city's first import leaves `first_seen_at` empty (those places were already there), so the "New openings"
+  source is empty right after a fresh seed rather than listing the whole catalogue as new. A known opening date
+  wins: an old place that has only just been mapped isn't new.
 - Known gaps: only ~10% of places have `addr:suburb`; the rest are given the nearest suburb point within 6 km
   (good enough for browsing; replace with Stats NZ / LINZ suburb polygons later). OSM cuisine tagging is
   patchy, and closed places linger until someone edits OSM. Owner claims and user reports will fix this over time.

@@ -42,6 +42,8 @@ docker compose up -d        # local Postgres + PostGIS
 npm run db:migrate          # apply migrations
 npm run osm:fetch           # fetch OpenStreetMap data (cached in data/)
 npm run db:seed             # load it into the database
+npm run scores:compute      # recompute place and dish scores (re-runnable)
+npm run lists:check         # check content/lists picks exist in the database
 npm run dev                 # run the app
 npm run lint                # lint
 npm run typecheck           # types
@@ -55,6 +57,7 @@ npm run build               # production build
 
 - `src/app/`: routes (App Router). Pages read through `src/lib/queries`, never raw SQL in components.
 - `src/lib/`: ranking, OSM import and query code; plain TypeScript, unit tested next to the code.
+- `content/lists/`: editorial lists (reviewed JSON, bundled at build time; see its README).
 - `src/config/`: launch countries and cities. `src/components/AdSlot.tsx` is the only way to place an ad.
 - `src/db/`: Drizzle schema; `drizzle/` holds generated migrations (never edit by hand).
 - `scripts/`: one-off data jobs (fetch, seed).

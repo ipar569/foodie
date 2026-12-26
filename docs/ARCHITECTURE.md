@@ -64,7 +64,8 @@ place ──────────────────┘ (area_id, PostGI
  ├─< external_ref (source, external_id e.g. google_place_id, licence)
  ├─< review (user_id, rating 1-5, text, visited_on) ─< review_dish (dish_id, rating)
  ├─< photo
- └── place_score (score, weight_total, review_count, computed_at)
+ ├── place_score (score, weight_total, review_count, editorial_rank, computed_at)
+ └─< dish_score >─ dish (score, weight_total, review_count, computed_at)
 user ─< saved_list ─< saved_list_item >─ place
 engagement_event (place/dish, type, ts) → trending rollups
 ```
@@ -76,7 +77,8 @@ OSM / Foursquare extract ─► normalise & dedupe (name + geo distance + phone)
                          ─► match to google_place_id (Find Place, cheap ID-only field mask)
                          ─► assign area via PostGIS ST_Contains(suburb polygon)
                          ─► upsert place + external_ref(source, licence)
-nightly: recompute place_score / dish_score / trending
+nightly: recompute place_score / dish_score (npm run scores:compute) / trending
+content/lists/*.json (editorial lists, reviewed in PRs) ─► bundled at build time ─► editorial_rank
 ```
 
 ## Environments and secrets
