@@ -18,6 +18,7 @@ export interface CityOverview {
   total: number;
   cuisines: Facet[];
   dishes: Facet[];
+  suburbs: Facet[];
 }
 
 export type PlaceRow = {
@@ -34,13 +35,11 @@ export type PlaceRow = {
 };
 
 export interface PlaceFilter {
+  suburb?: string;
   cuisine?: string;
   dish?: string;
   page?: number;
 }
-
-/** Only accept slug-shaped filter values from the URL. */
-export const cleanSlug = (v: unknown) => (typeof v === "string" && /^[a-z0-9-]{1,60}$/.test(v) ? v : undefined);
 
 export const hasDatabase = () => Boolean(process.env.DATABASE_URL);
 
@@ -77,13 +76,50 @@ export async function getCityOverview(country: string, city: string): Promise<Ci
     order by count desc, dh.name
     limit 14
   `);
-  return { total, cuisines: [...cuisines], dishes: [...dishes] };
+  const suburbs = await d.execute<Facet>(sql`
+    select a.slug, a.name, count(*)::int as count
+    from place p
+    join city ci on ci.id = p.city_id
+    join area a on a.id = p.area_id
+    where ci.country_code = ${country} and ci.slug = ${city} and p.status = 'open'
+    group by a.slug, a.name
+    order by count desc, a.name
+    limit 24
+  `);
+  return { total, cuisines: [...cuisines], dishes: [...dishes], suburbs: [...suburbs] };
+}
+
+export type BrowseKind = "suburb" | "cuisine" | "dish";
+
+/**
+ * The display name of a suburb (in the city), cuisine or dish, or null when there is none:
+ * the browse pages use it for their heading and to send unknown slugs to "not found".
+ */
+export async function getBrowseName(
+  kind: BrowseKind,
+  country: string,
+  city: string,
+  slug: string,
+): Promise<string | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`city:${country}:${city}`);
+
+  const query = {
+    suburb: sql`
+      select a.name from area a join city ci on ci.id = a.city_id
+      where ci.country_code = ${country} and ci.slug = ${city} and a.slug = ${slug}`,
+    cuisine: sql`select name from category where kind = 'cuisine' and slug = ${slug}`,
+    dish: sql`select name from dish where slug = ${slug}`,
+  }[kind];
+  const [row] = await db().execute<{ name: string }>(query);
+  return row?.name ?? null;
 }
 
 export async function listCityPlaces(
   country: string,
   city: string,
-  { cuisine, dish, page = 1 }: PlaceFilter,
+  { suburb, cuisine, dish, page = 1 }: PlaceFilter,
 ): Promise<{ rows: PlaceRow[]; total: number }> {
   "use cache";
   cacheLife("hours");
@@ -114,6 +150,7 @@ export async function listCityPlaces(
     left join place_dish pd on pd.place_id = p.id
     left join dish dh on dh.id = pd.dish_id
     where ci.country_code = ${country} and ci.slug = ${city} and p.status = 'open'
+      and (${suburb ?? null}::text is null or a.slug = ${suburb ?? null})
       and (${cuisine ?? null}::text is null or exists (
         select 1 from place_category pc2 join category c2 on c2.id = pc2.category_id
         where pc2.place_id = p.id and c2.slug = ${cuisine ?? null}))

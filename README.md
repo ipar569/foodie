@@ -34,7 +34,7 @@ npm install
 npm run db:migrate              # create tables (migrations in drizzle/)
 npm run osm:fetch               # download Auckland food places from OpenStreetMap -> data/osm/
 npm run db:seed                 # load them (~5,700 places, 360 suburbs); safe to re-run
-npm run dev                     # http://localhost:3000, try /nz/auckland?dish=ramen
+npm run dev                     # http://localhost:3000, try /nz/auckland/dish/ramen
 ```
 
 After changing `src/db/schema.ts`, run `npm run db:generate` to create a new migration.

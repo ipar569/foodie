@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCityOverview, listCityPlaces } from "./city";
+import { getBrowseName, getCityOverview, listCityPlaces } from "./city";
 
 // Data: test/integration/fixture.ts
 describe("listCityPlaces", () => {
@@ -44,6 +44,13 @@ describe("listCityPlaces", () => {
     expect(rows.map((r) => r.name)).toEqual(["Pizza Place"]);
   });
 
+  it("filters by suburb", async () => {
+    const { rows, total } = await listCityPlaces("nz", "auckland", { suburb: "mt-eden" });
+    expect(rows.map((r) => r.name)).toEqual(["Pizza Place"]);
+    expect(total).toBe(1);
+    expect(await listCityPlaces("nz", "auckland", { suburb: "mangere" })).toEqual({ rows: [], total: 0 });
+  });
+
   it("combines filters", async () => {
     const { rows } = await listCityPlaces("nz", "auckland", { cuisine: "italian", dish: "ramen" });
     expect(rows).toEqual([]);
@@ -66,6 +73,26 @@ describe("getCityOverview", () => {
         { slug: "pizza", name: "Pizza", count: 1 },
         { slug: "ramen", name: "Ramen", count: 1 },
       ],
+      // Māngere has no places: no facet.
+      suburbs: [
+        { slug: "mt-eden", name: "Mt Eden", count: 1 },
+        { slug: "ponsonby", name: "Ponsonby", count: 1 },
+      ],
     });
+  });
+});
+
+describe("getBrowseName", () => {
+  it("names a suburb of the city, a cuisine or a dish", async () => {
+    expect(await getBrowseName("suburb", "nz", "auckland", "mangere")).toBe("Māngere");
+    expect(await getBrowseName("cuisine", "nz", "auckland", "japanese")).toBe("Japanese");
+    expect(await getBrowseName("dish", "nz", "auckland", "ramen")).toBe("Ramen");
+  });
+
+  it("returns null for unknown slugs, other cities' suburbs and non-cuisine categories", async () => {
+    expect(await getBrowseName("suburb", "nz", "auckland", "nowhere")).toBeNull();
+    expect(await getBrowseName("suburb", "nz", "wellington", "ponsonby")).toBeNull();
+    expect(await getBrowseName("cuisine", "nz", "auckland", "cafe")).toBeNull();
+    expect(await getBrowseName("dish", "nz", "auckland", "japanese")).toBeNull();
   });
 });
