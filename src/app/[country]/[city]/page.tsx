@@ -6,6 +6,7 @@ import { AdSlot, shouldShowAdAt } from "@/components/AdSlot";
 import { PlaceMap } from "@/components/PlaceMap";
 import { SearchBox } from "@/components/SearchBox";
 import { COUNTRIES, getCity, getCountry } from "@/config/regions";
+import { placeHref } from "@/lib/links";
 import { toPoints } from "@/lib/map";
 import { RATING_LABELS } from "@/lib/ranking/score";
 import {
@@ -236,7 +237,9 @@ function PlaceCard({ place: p }: { place: PlaceRow }) {
   return (
     <li className="flex items-center gap-4 rounded-xl border border-stone-200 p-4">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold text-stone-900">{p.name}</p>
+        <Link href={placeHref(p)} className="block truncate font-semibold text-stone-900 hover:text-orange-600">
+          {p.name}
+        </Link>
         <p className="truncate text-sm text-stone-500">{meta}</p>
         {p.dishes.length > 0 && (
           <p className="mt-1 flex flex-wrap gap-1">
