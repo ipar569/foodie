@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Fragment, Suspense } from "react";
 import { AdSlot, shouldShowAdAt } from "@/components/AdSlot";
 import { PlaceMap } from "@/components/PlaceMap";
-import { SearchBox } from "@/components/SearchBox";
 import { COUNTRIES, getCity, getCountry } from "@/config/regions";
 import { placeHref } from "@/lib/links";
 import { toPoints } from "@/lib/map";
@@ -36,34 +35,25 @@ export default async function CityPage({ params, searchParams }: PageProps<"/[co
   if (!c || !ci || !ci.live) notFound();
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-6 py-12 lg:grid-cols-[1fr_300px]">
+    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1fr_300px]">
       <div className="min-w-0">
-        <Link href={`/${c.code}`} className="text-sm text-stone-500 hover:text-orange-600">
+        <Link href={`/${c.code}`} className="text-sm text-muted hover:text-brand">
           ← {c.brand}
         </Link>
-        <h1 className="mt-2 text-3xl font-bold text-stone-900">Best food in {ci.name}</h1>
-        <SearchBox country={c.code} city={ci.slug} cityName={ci.name} />
+        <h1 className="mt-2 text-3xl font-bold text-ink">Best food in {ci.name}</h1>
 
         <Suspense fallback={<ListSkeleton />}>
           <CityResults country={c.code} city={ci.slug} cityName={ci.name} searchParams={searchParams} />
         </Suspense>
-
-        <p className="mt-10 text-xs text-stone-400">
-          Place data ©{" "}
-          <a href="https://www.openstreetmap.org/copyright" className="underline" rel="noopener">
-            OpenStreetMap contributors
-          </a>{" "}
-          (ODbL).
-        </p>
       </div>
 
       <aside className="space-y-6">
-        <div className="rounded-xl border border-stone-200 p-4">
-          <h2 className="font-semibold text-stone-900">How we rate</h2>
-          <ul className="mt-2 space-y-1 text-sm text-stone-600">
+        <div className="rounded-xl border border-line p-4">
+          <h2 className="font-semibold text-ink">How we rate</h2>
+          <ul className="mt-2 space-y-1 text-sm text-body">
             {Object.entries(RATING_LABELS).map(([n, label]) => (
               <li key={n}>
-                <span className="font-semibold text-orange-600">{n}</span> {label}
+                <span className="font-semibold text-brand">{n}</span> {label}
               </li>
             ))}
           </ul>
@@ -72,7 +62,7 @@ export default async function CityPage({ params, searchParams }: PageProps<"/[co
           <AdSlot variant="sidebar" />
         </div>
       </aside>
-    </main>
+    </div>
   );
 }
 
@@ -127,12 +117,12 @@ async function CityResults({
 
   return (
     <>
-      <p className="mt-2 text-stone-600">
+      <p className="mt-2 text-body">
         {overview.total.toLocaleString("en-NZ")} places to eat in {cityName}
         {activeName ? (
           <>
             {" · "}
-            <span className="font-medium text-stone-900">
+            <span className="font-medium text-ink">
               {total.toLocaleString("en-NZ")} {activeName}
             </span>
           </>
@@ -142,7 +132,7 @@ async function CityResults({
       <FacetRow label="Cuisines" items={overview.cuisines} active={cuisine} toHref={(s) => href({ cuisine: s })} />
       <FacetRow label="Dishes" items={overview.dishes} active={dish} toHref={(s) => href({ dish: s })} />
       {(cuisine || dish) && (
-        <Link href={base} className="mt-3 inline-block text-sm text-orange-600 hover:underline">
+        <Link href={base} className="mt-3 inline-block text-sm text-brand hover:underline">
           Clear filter
         </Link>
       )}
@@ -156,7 +146,7 @@ async function CityResults({
       <PlaceMap points={toPoints(rows)} />
 
       {rows.length === 0 ? (
-        <p className="mt-8 text-stone-500">No places found.</p>
+        <p className="mt-8 text-muted">No places found.</p>
       ) : (
         <ol className="mt-6 space-y-3">
           {rows.map((p, i) => (
@@ -175,17 +165,17 @@ async function CityResults({
       {pages > 1 && (
         <nav className="mt-8 flex items-center justify-between text-sm" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={href({ cuisine, dish, page: page - 1 })} className="text-orange-600 hover:underline">
+            <Link href={href({ cuisine, dish, page: page - 1 })} className="text-brand hover:underline">
               ← Previous
             </Link>
           ) : (
             <span />
           )}
-          <span className="text-stone-500">
+          <span className="text-muted">
             Page {page} of {pages}
           </span>
           {page < pages ? (
-            <Link href={href({ cuisine, dish, page: page + 1 })} className="text-orange-600 hover:underline">
+            <Link href={href({ cuisine, dish, page: page + 1 })} className="text-brand hover:underline">
               Next →
             </Link>
           ) : (
@@ -211,7 +201,7 @@ function FacetRow({
   if (items.length === 0) return null;
   return (
     <div className="mt-5">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-500">{label}</h2>
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</h2>
       <ul className="mt-2 flex flex-wrap gap-2">
         {items.map((f) => (
           <li key={f.slug}>
@@ -219,11 +209,11 @@ function FacetRow({
               href={toHref(f.slug)}
               className={`inline-block rounded-full border px-3 py-1 text-sm transition ${
                 f.slug === active
-                  ? "border-orange-500 bg-orange-500 text-white"
-                  : "border-stone-200 text-stone-700 hover:border-orange-400"
+                  ? "border-brand bg-brand text-white"
+                  : "border-line text-stone-700 hover:border-orange-400"
               }`}
             >
-              {f.name} <span className={f.slug === active ? "text-orange-100" : "text-stone-400"}>{f.count}</span>
+              {f.name} <span className={f.slug === active ? "text-orange-100" : "text-muted"}>{f.count}</span>
             </Link>
           </li>
         ))}
@@ -235,16 +225,16 @@ function FacetRow({
 function PlaceCard({ place: p }: { place: PlaceRow }) {
   const meta = [p.suburb, ...(p.cuisines.length ? p.cuisines.slice(0, 3) : p.venueTypes)].filter(Boolean).join(" · ");
   return (
-    <li className="flex items-center gap-4 rounded-xl border border-stone-200 p-4">
+    <li className="flex items-center gap-4 rounded-xl border border-line p-4">
       <div className="min-w-0 flex-1">
-        <Link href={placeHref(p)} className="block truncate font-semibold text-stone-900 hover:text-orange-600">
+        <Link href={placeHref(p)} className="block truncate font-semibold text-ink hover:text-brand">
           {p.name}
         </Link>
-        <p className="truncate text-sm text-stone-500">{meta}</p>
+        <p className="truncate text-sm text-muted">{meta}</p>
         {p.dishes.length > 0 && (
           <p className="mt-1 flex flex-wrap gap-1">
             {p.dishes.slice(0, 4).map((d) => (
-              <span key={d} className="rounded bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600">
+              <span key={d} className="rounded bg-stone-100 px-1.5 py-0.5 text-xs text-body">
                 {d}
               </span>
             ))}
@@ -252,9 +242,9 @@ function PlaceCard({ place: p }: { place: PlaceRow }) {
         )}
       </div>
       {p.score != null ? (
-        <span className="text-xl font-bold text-orange-600">{p.score.toFixed(2)}</span>
+        <span className="text-xl font-bold text-brand">{p.score.toFixed(2)}</span>
       ) : (
-        <span className="shrink-0 text-xs text-stone-400">Not rated yet</span>
+        <span className="shrink-0 text-xs text-muted">Not rated yet</span>
       )}
     </li>
   );

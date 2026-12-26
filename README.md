@@ -44,6 +44,7 @@ After changing `src/db/schema.ts`, run `npm run db:generate` to create a new mig
 | `npm run dev` | Dev server |
 | `npm test` | Unit tests (`*.test.ts`, no database) |
 | `npm run test:int` | Integration tests (`*.int.test.ts`) against a throwaway `foodie_test` database on the docker compose Postgres; set `TEST_DATABASE_URL` to use another `*_test` database |
+| `npm run test:e2e` | E2E tests (Playwright, `e2e/*.spec.ts`): rebuilds a throwaway `foodie_e2e` database from the fixture, builds the app and runs it on port 3200, then tests desktop and phone sizes, including an axe accessibility check per page. First time: `npx playwright install chromium` |
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm run build` | Production build |
 | `npm run osm:fetch` / `npm run db:seed` | Refresh place data from OpenStreetMap |
@@ -66,6 +67,8 @@ src/lib/queries/          cached DB queries for pages
 src/lib/search/           search and suggestions; GET /api/suggest serves the search box
 scripts/                  osm:fetch and db:seed
 test/integration/         integration test setup, fixture data and a synthetic Auckland-sized city for performance tests
+test/reset-db.ts          recreates a throwaway test database (integration and E2E)
+e2e/                      Playwright E2E tests
 drizzle/                  SQL migrations
 ```
 

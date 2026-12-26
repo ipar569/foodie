@@ -31,7 +31,7 @@ export function AdSlot({ variant = "in-feed", slotId }: { variant?: AdVariant; s
       aria-label="Advertisement"
       className={`relative rounded-xl border border-dashed border-stone-300 bg-stone-50 ${HEIGHTS[variant]} flex items-center justify-center`}
     >
-      <span className="absolute left-3 top-2 text-[11px] font-medium uppercase tracking-wide text-stone-400">
+      <span className="absolute left-3 top-2 text-[11px] font-medium uppercase tracking-wide text-muted">
         Ad
       </span>
       {client && slotId ? (
@@ -43,7 +43,7 @@ export function AdSlot({ variant = "in-feed", slotId }: { variant?: AdVariant; s
           data-full-width-responsive="true"
         />
       ) : (
-        <span className="text-sm text-stone-400">Ad placeholder</span>
+        <span className="text-sm text-muted">Ad placeholder</span>
       )}
     </aside>
   );

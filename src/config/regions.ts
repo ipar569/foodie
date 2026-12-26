@@ -43,3 +43,15 @@ export const getCountry = (code: string) => COUNTRIES.find((c) => c.code === cod
 
 export const getCity = (countryCode: string, citySlug: string) =>
   getCountry(countryCode)?.cities.find((c) => c.slug === citySlug.toLowerCase());
+
+/**
+ * The city the site-wide search box searches until the visitor picks one (the home page's
+ * location chip, M1-12): the first live city of the first country.
+ */
+export function defaultCity(): { country: CountryConfig; city: CityConfig } {
+  for (const country of COUNTRIES) {
+    const city = country.cities.find((c) => c.live);
+    if (city) return { country, city };
+  }
+  throw new Error("No live city in src/config/regions.ts");
+}

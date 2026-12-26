@@ -22,12 +22,12 @@ export function PlaceMap({ points }: { points: MapPoint[] }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="rounded-full border border-stone-200 px-3 py-1 text-sm text-stone-700 hover:border-orange-400"
+        className="rounded-full border border-line px-3 py-1 text-sm text-stone-700 hover:border-orange-400"
       >
         {open ? "Hide map" : "Show map"}
       </button>
       {open && (
-        <div className="mt-3 overflow-hidden rounded-xl border border-stone-200">
+        <div className="mt-3 overflow-hidden rounded-xl border border-line">
           <MapView points={points} />
         </div>
       )}

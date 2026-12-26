@@ -22,12 +22,14 @@ PLAN.md, M3 is Phase 2, M4 is Phase 3.
 
 | Area | State |
 |---|---|
-| Repo and workflow | Next.js 16 app; CI (lint, typecheck, tests, build), gitleaks, Dependabot, protected `main` |
+| Repo and workflow | Next.js 16 app; CI (lint, typecheck, unit and integration tests, build, then Playwright E2E), gitleaks, Dependabot, protected `main` |
 | Data | Postgres + PostGIS in Docker; Drizzle schema for places, areas, dishes, reviews, lists, scores, engagement |
 | Catalogue | Auckland from OpenStreetMap: 5,678 places, 360 suburbs |
 | Pages | Placeholder home page; `/nz`; `/nz/auckland` with cuisine and dish filters (query parameters) and ad slots |
+| Layout | Site header (logo, search box, Cities link) and footer (browse links, OSM attribution) on every page, a skip link, root 404 and error pages (M1-08). Colour tokens and type scale in `src/app/globals.css` and [design.md](design.md); text colours meet WCAG AA. An unknown country or city URL shows the 404 page with `noindex` but a 200 status, for the same streaming reason as the place page; the proxy planned for M1-11's 308s can return real 404s too |
+| E2E | Playwright (M1-03) on a production build with the integration fixture (`foodie_e2e`): the home → city → place smoke test, plus an axe WCAG A/AA check on the home, country, city, place and 404 pages, at desktop and phone sizes. Runs as the `e2e` CI job after `build-test`; traces uploaded on failure |
 | Ranking | Foodie Score maths in `src/lib/ranking/score.ts` with tests; nothing computes or stores scores yet |
-| Search | `src/lib/search` (M1-04): accent-free full-text and trigram search over places, dishes, cuisines and suburbs. Suggestions (M1-05): `GET /api/suggest` and the `SearchBox` combobox on the city page, p95 about 60 ms on seeded Auckland. No results page yet (M1-06) |
+| Search | `src/lib/search` (M1-04): accent-free full-text and trigram search over places, dishes, cuisines and suburbs. Suggestions (M1-05): `GET /api/suggest` and the `SearchBox` combobox in the site header, p95 about 60 ms on seeded Auckland. No results page yet (M1-06) |
 | Hours | `src/lib/hours` (M1-07): OSM `opening_hours` parsed for the common cases (1,454 of 1,461 Auckland values) into `place.hours` with source and licence; "open now" in the city's time zone; NZ public holidays (with Auckland Anniversary and Matariki) say "check with the venue". Shown on the place page (M1-10); the search page will use it too (M1-06) |
 | Map | `src/components/PlaceMap.tsx` (M1-09): MapLibre with OpenFreeMap tiles (style URL in `src/config/map.ts`), markers for our own places only, tile attribution kept. Loads on "Show map", so first load and LCP are unchanged. On the city page now; the place and search pages reuse it (M1-10, M1-06) |
 | Place page | `/place/<slug>-<shortid>` (M1-10): name, address, phone, website, hours with "open now" (worked out in the browser), cuisines and dishes linking to the city lists, map, Foodie Score once reviews exist, and open places within 2 km. schema.org structured data from `src/lib/place` passes Google's Rich Results Test. One canonical URL: an old slug redirects. With Cache Components the response has started streaming by then, so that redirect is a meta refresh and an unknown place is a 200 with `noindex` (a proxy check could make them a 308 and a 404 later). City list items link here |

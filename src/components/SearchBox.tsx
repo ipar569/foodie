@@ -13,7 +13,12 @@ import type { Suggestions } from "@/lib/search";
 import { moveActive, resultsMessage, SUGGEST_DEBOUNCE_MS, toGroups, type Option, type OptionGroup } from "@/lib/search/box";
 import { canSuggest, cleanQuery, MAX_QUERY_LENGTH } from "@/lib/search/query";
 
-export function SearchBox({ country, city, cityName }: CityRef & { cityName: string }) {
+export function SearchBox({
+  country,
+  city,
+  cityName,
+  className = "mt-6 w-full max-w-xl",
+}: CityRef & { cityName: string; className?: string }) {
   const id = useId();
   const listId = `${id}-list`;
   const optionId = (i: number) => `${id}-option-${i}`;
@@ -117,7 +122,7 @@ export function SearchBox({ country, city, cityName }: CityRef & { cityName: str
       role="search"
       action="/search"
       method="get"
-      className="relative mt-6 w-full max-w-xl"
+      className={`relative ${className}`}
       onSubmit={(e) => {
         e.preventDefault();
         const q = cleanQuery(query);
@@ -146,7 +151,7 @@ export function SearchBox({ country, city, cityName }: CityRef & { cityName: str
         onKeyDown={onKeyDown}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="w-full rounded-full border border-stone-300 bg-white px-5 py-3 text-stone-900 shadow-sm outline-none placeholder:text-stone-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+        className="w-full rounded-full border border-stone-300 bg-white px-5 py-3 text-ink shadow-sm outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-orange-200"
       />
       <input type="hidden" name="country" value={country} />
       <input type="hidden" name="city" value={city} />
@@ -156,11 +161,11 @@ export function SearchBox({ country, city, cityName }: CityRef & { cityName: str
         role="listbox"
         aria-label="Suggestions"
         hidden={!expanded}
-        className="absolute z-10 mt-2 max-h-[70vh] w-full overflow-auto rounded-2xl border border-stone-200 bg-white py-2 shadow-lg"
+        className="absolute z-10 mt-2 max-h-[70vh] w-full overflow-auto rounded-2xl border border-line bg-white py-2 shadow-lg"
       >
         {groups.map((g) => (
           <li key={g.kind} role="presentation">
-            <p id={`${id}-group-${g.kind}`} role="presentation" className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <p id={`${id}-group-${g.kind}`} role="presentation" className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted">
               {g.label}
             </p>
             <ul role="group" aria-labelledby={`${id}-group-${g.kind}`}>
@@ -179,7 +184,7 @@ export function SearchBox({ country, city, cityName }: CityRef & { cityName: str
                   }`}
                 >
                   <span className="truncate">{o.label}</span>
-                  {o.detail && <span className="shrink-0 text-sm text-stone-500">{o.detail}</span>}
+                  {o.detail && <span className="shrink-0 text-sm text-muted">{o.detail}</span>}
                 </li>
               ))}
             </ul>

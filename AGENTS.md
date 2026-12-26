@@ -47,6 +47,7 @@ npm run lint                # lint
 npm run typecheck           # types
 npm test                    # unit tests (Vitest)
 npm run test:int            # integration tests (needs docker compose up; uses foodie_test)
+npm run test:e2e            # E2E tests (Playwright; needs docker compose up; uses foodie_e2e)
 npm run build               # production build
 ```
 
@@ -58,6 +59,8 @@ npm run build               # production build
 - `src/db/`: Drizzle schema; `drizzle/` holds generated migrations (never edit by hand).
 - `scripts/`: one-off data jobs (fetch, seed).
 - `test/integration/`: integration test setup and fixture; tests sit next to the code as `*.int.test.ts`.
+- `e2e/`: Playwright tests (`*.spec.ts`) against a production build on the same fixture.
+- Design tokens (colours, type scale, layout): [docs/design.md](docs/design.md). Use the token names, not raw palette shades.
 - `docs/adr/`: decisions; add one for any hard-to-reverse choice.
 
 ## Rules
