@@ -47,6 +47,9 @@ export default function PlacePage({ params }: PageProps<"/place/[slug]">) {
 }
 
 async function PlaceContent({ params }: { params: Params }) {
+  // Read the URL first, even with no database: then this boundary, not just the metadata, is
+  // the route's request-time part, which Cache Components requires to build the page.
+  const { slug, place } = await findPlace(params);
   if (!hasDatabase()) {
     return (
       <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
@@ -56,7 +59,6 @@ async function PlaceContent({ params }: { params: Params }) {
     );
   }
 
-  const { slug, place } = await findPlace(params);
   if (!place) notFound();
   // One URL per place: an old or mistyped slug moves to the current one.
   const canonical = placeHref(place);
