@@ -1,7 +1,8 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { NOT_FOUND_PATH, RESERVED_TOP_LEVEL, routeDecision } from "./routing";
+import { RESERVED_SUBURB_SLUGS } from "./osm/normalise";
+import { CITY_SECTIONS, NOT_FOUND_PATH, RESERVED_TOP_LEVEL, routeDecision } from "./routing";
 
 const decide = (url: string) => {
   const u = new URL(url, "http://x");
@@ -31,6 +32,20 @@ describe("routeDecision", () => {
     expect(decide("/nz/auckland/ponsonby")).toBeNull();
     expect(decide("/nz/auckland/cuisine/japanese")).toBeNull();
     expect(decide("/nz/auckland/dish/ramen?page=2")).toBeNull();
+    expect(decide("/nz/auckland/new")).toBeNull();
+    expect(decide("/nz/auckland/lists")).toBeNull();
+    expect(decide("/nz/auckland/lists/auckland-ramen")).toBeNull();
+  });
+
+  it("sends editorial lists that don't exist for the city to a real 404", () => {
+    expect(decide("/nz/auckland/lists/no-such-list")).toEqual({ notFound: true });
+    expect(decide("/nz/auckland/lists/Not%20A%20Slug")).toEqual({ notFound: true });
+    expect(decide("/nz/wellington/lists/auckland-ramen")).toEqual({ notFound: true });
+    expect(decide("/nz/auckland/lists/auckland-ramen/extra")).toEqual({ notFound: true });
+  });
+
+  it("keeps every word used at a suburb's depth out of suburb slugs", () => {
+    for (const w of [...CITY_SECTIONS, "cuisine", "dish"]) expect(RESERVED_SUBURB_SLUGS).toContain(w);
   });
 
   it("sends unknown countries, cities not live yet and unknown paths to a real 404", () => {
@@ -50,6 +65,8 @@ describe("routeDecision", () => {
       "/place/ramenya-ramenya",
       "/api/suggest",
       "/search?q=x",
+      "/near",
+      "/api/nearby",
       "/sitemap.xml",
       "/robots.txt",
     ]) {

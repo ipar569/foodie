@@ -27,6 +27,16 @@ export const cuisineHref = (c: CityRef, slug: string) => `${cityHref(c)}/cuisine
 /** Best places in a suburb. */
 export const suburbHref = (c: CityRef, slug: string) => `${cityHref(c)}/${seg(slug)}`;
 
+/** A city's editorial lists, and one of them. */
+export const listsHref = (c: CityRef) => `${cityHref(c)}/lists`;
+export const listHref = (c: CityRef, slug: string) => `${listsHref(c)}/${seg(slug)}`;
+
+/** New openings in a city. */
+export const newOpeningsHref = (c: CityRef) => `${cityHref(c)}/new`;
+
+/** Places near the visitor, wherever they are (the page asks the browser). */
+export const NEAR_HREF = "/near";
+
 /** Place page: `/place/<slug>-<shortid>`, or `/place/<shortid>` for a place without a slug. */
 export const placeHref = (p: { slug: string; shortId: string }) =>
   `/place/${seg(p.slug ? `${p.slug}-${p.shortId}` : p.shortId)}`;
