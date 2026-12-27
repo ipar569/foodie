@@ -59,9 +59,10 @@ After changing `src/db/schema.ts`, run `npm run db:generate` to create a new mig
 
 ```
 docs/                     planning docs
-src/app/                  routes: /, /[country], /[country]/[city]
+src/app/                  routes: /, /search, /[country], /[country]/[city], /place
 src/components/AdSlot.tsx the only way to place an ad (enforces ad rules)
 src/config/regions.ts     launch countries/cities
+src/config/home.ts        home page widgets per city, in order
 src/db/schema.ts          data model (places, dishes, reviews, lists, scores)
 src/lib/ranking/          Foodie Score + trending maths (with tests)
 src/lib/osm/              OpenStreetMap -> places/cuisines/dishes/suburbs (with tests)

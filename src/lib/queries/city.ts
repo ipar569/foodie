@@ -186,3 +186,54 @@ export async function listCityPlaces(
     total: rows[0]?.total ?? 0,
   };
 }
+
+export interface SearchFacets {
+  cuisines: Facet[];
+  dishes: Facet[];
+  suburbs: Facet[];
+}
+
+/**
+ * Every cuisine, dish and suburb with an open place in the city, by name: the search page's
+ * filter menus. Unlike getCityOverview, not cut to the most common.
+ */
+export async function getSearchFacets(country: string, city: string): Promise<SearchFacets> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`city:${country}:${city}`);
+
+  const d = db();
+  const open = sql`ci.country_code = ${country} and ci.slug = ${city} and p.status = 'open'`;
+  const [cuisines, dishes, suburbs] = await Promise.all([
+    d.execute<Facet>(sql`
+      select c.slug, c.name, count(*)::int as count
+      from place p
+      join city ci on ci.id = p.city_id
+      join place_category pc on pc.place_id = p.id
+      join category c on c.id = pc.category_id and c.kind = 'cuisine'
+      where ${open}
+      group by c.slug, c.name
+      order by c.name, c.slug
+    `),
+    d.execute<Facet>(sql`
+      select dh.slug, dh.name, count(distinct p.id)::int as count
+      from place p
+      join city ci on ci.id = p.city_id
+      join place_dish pd on pd.place_id = p.id
+      join dish dh on dh.id = pd.dish_id
+      where ${open}
+      group by dh.slug, dh.name
+      order by dh.name, dh.slug
+    `),
+    d.execute<Facet>(sql`
+      select a.slug, a.name, count(*)::int as count
+      from place p
+      join city ci on ci.id = p.city_id
+      join area a on a.id = p.area_id
+      where ${open}
+      group by a.slug, a.name
+      order by a.name, a.slug
+    `),
+  ]);
+  return { cuisines: [...cuisines], dishes: [...dishes], suburbs: [...suburbs] };
+}

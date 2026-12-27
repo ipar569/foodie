@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getBrowseName, getCityOverview, listCityPlaces } from "./city";
+import { getBrowseName, getCityOverview, getSearchFacets, listCityPlaces } from "./city";
 
 // Data: test/integration/fixture.ts
 describe("listCityPlaces", () => {
@@ -78,6 +78,34 @@ describe("getCityOverview", () => {
         { slug: "mt-eden", name: "Mt Eden", count: 1 },
         { slug: "ponsonby", name: "Ponsonby", count: 1 },
       ],
+    });
+  });
+});
+
+describe("getSearchFacets", () => {
+  it("lists every cuisine, dish and suburb with an open place in the city, by name", async () => {
+    expect(await getSearchFacets("nz", "auckland")).toEqual({
+      cuisines: [
+        { slug: "italian", name: "Italian", count: 1 },
+        { slug: "japanese", name: "Japanese", count: 1 },
+      ],
+      dishes: [
+        { slug: "pizza", name: "Pizza", count: 1 },
+        { slug: "ramen", name: "Ramen", count: 1 },
+      ],
+      suburbs: [
+        { slug: "mt-eden", name: "Mt Eden", count: 1 },
+        { slug: "ponsonby", name: "Ponsonby", count: 1 },
+      ],
+    });
+  });
+
+  it("leaves out other cities and closed places", async () => {
+    // Wellington Ramen is open and Japanese; Closed Sushi (Auckland) is closed.
+    expect(await getSearchFacets("nz", "wellington")).toEqual({
+      cuisines: [{ slug: "japanese", name: "Japanese", count: 1 }],
+      dishes: [{ slug: "ramen", name: "Ramen", count: 1 }],
+      suburbs: [],
     });
   });
 });

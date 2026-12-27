@@ -10,7 +10,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { searchHref, type CityRef } from "@/lib/links";
 import type { Suggestions } from "@/lib/search";
-import { moveActive, resultsMessage, SUGGEST_DEBOUNCE_MS, toGroups, type Option, type OptionGroup } from "@/lib/search/box";
+import {
+  moveActive,
+  resultsMessage,
+  SUGGEST_DEBOUNCE_MS,
+  toGroups,
+  type Option,
+  type OptionGroup,
+} from "@/lib/search/box";
 import { canSuggest, cleanQuery, MAX_QUERY_LENGTH } from "@/lib/search/query";
 
 export function SearchBox({
@@ -18,13 +25,22 @@ export function SearchBox({
   city,
   cityName,
   className = "mt-6 w-full max-w-xl",
-}: CityRef & { cityName: string; className?: string }) {
+  defaultQuery = "",
+  landmarkLabel = "Site search",
+}: CityRef & {
+  cityName: string;
+  className?: string;
+  /** Text already in the box, such as the query on the results page. Give the box a `key` that changes with it. */
+  defaultQuery?: string;
+  /** Names the search landmark, so two boxes on a page can be told apart. */
+  landmarkLabel?: string;
+}) {
   const id = useId();
   const listId = `${id}-list`;
   const optionId = (i: number) => `${id}-option-${i}`;
   const router = useRouter();
 
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(defaultQuery);
   const [groups, setGroups] = useState<OptionGroup[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -120,6 +136,7 @@ export function SearchBox({
   return (
     <form
       role="search"
+      aria-label={landmarkLabel}
       action="/search"
       method="get"
       className={`relative ${className}`}
@@ -165,7 +182,11 @@ export function SearchBox({
       >
         {groups.map((g) => (
           <li key={g.kind} role="presentation">
-            <p id={`${id}-group-${g.kind}`} role="presentation" className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted">
+            <p
+              id={`${id}-group-${g.kind}`}
+              role="presentation"
+              className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted"
+            >
               {g.label}
             </p>
             <ul role="group" aria-labelledby={`${id}-group-${g.kind}`}>

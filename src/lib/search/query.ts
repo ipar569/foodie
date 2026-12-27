@@ -4,6 +4,8 @@
  */
 
 export const MAX_QUERY_LENGTH = 80;
+/** The highest results page served, so a crafted URL can't ask for a huge offset. */
+export const MAX_SEARCH_PAGE = 500;
 /** Words used for the full-text part of a search; the rest still count for the other matches. */
 export const MAX_QUERY_WORDS = 8;
 

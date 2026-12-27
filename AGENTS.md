@@ -60,7 +60,7 @@ npm run build               # production build
 - `src/lib/`: ranking, OSM import and query code; plain TypeScript, unit tested next to the code.
 - `content/lists/`: editorial lists (reviewed JSON, bundled at build time; see its README).
 - `src/proxy.ts`: 308s for old URLs and real 404s for unknown countries and cities, from static config only (logic in `src/lib/routing.ts`).
-- `src/config/`: launch countries and cities. `src/components/AdSlot.tsx` is the only way to place an ad.
+- `src/config/`: launch countries and cities; home page widgets per city (`home.ts`). `src/components/AdSlot.tsx` is the only way to place an ad.
 - `src/db/`: Drizzle schema; `drizzle/` holds generated migrations (never edit by hand).
 - `scripts/`: one-off data jobs (fetch, seed).
 - `test/integration/`: integration test setup and fixture; tests sit next to the code as `*.int.test.ts`.

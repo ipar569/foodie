@@ -58,4 +58,21 @@ describe("links", () => {
   it("encodes the search text", () => {
     expect(searchHref(auckland, "fish & chips")).toBe("/search?q=fish+%26+chips&country=nz&city=auckland");
   });
+
+  it("adds the filters that are set, and the page from 2", () => {
+    expect(
+      searchHref(auckland, "ramen", {
+        cuisine: "japanese",
+        dish: "ramen",
+        suburb: "ponsonby",
+        openNow: true,
+        page: 3,
+      }),
+    ).toBe(
+      "/search?q=ramen&country=nz&city=auckland&cuisine=japanese&dish=ramen&suburb=ponsonby&open=1&page=3",
+    );
+    expect(searchHref(auckland, "", { openNow: false, page: 1, cuisine: undefined })).toBe(
+      "/search?q=&country=nz&city=auckland",
+    );
+  });
 });

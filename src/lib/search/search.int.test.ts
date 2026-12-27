@@ -84,6 +84,8 @@ describe("search", () => {
       name: "Ramen Ya",
       suburb: "Ponsonby",
       score: 4.5,
+      lng: 174.76,
+      lat: -36.85,
       cuisines: ["Japanese"],
       venueTypes: [],
       dishes: ["Ramen"],
@@ -101,6 +103,15 @@ describe("search", () => {
     expect(names((await search("", { ...auckland, dish: "ramen" })).rows)).toEqual(["Ramen Ya"]);
     expect(names((await search("", { ...auckland, suburb: "ponsonby" })).rows)).toEqual(["Ramen Ya"]);
     expect((await search("pizza", { ...auckland, suburb: "ponsonby" })).rows).toEqual([]);
+  });
+
+  it("narrows to places open at a local time", async () => {
+    // Corner Cafe is the only Auckland place with hours: Mo-Fr 07:00-15:00.
+    const monday10am = { day: 0, minute: 600 };
+    expect(names((await search("", { ...auckland, openAt: monday10am })).rows)).toEqual(["Corner Cafe"]);
+    expect(names((await search("cafe", { ...auckland, openAt: monday10am })).rows)).toEqual(["Corner Cafe"]);
+    expect((await search("", { ...auckland, openAt: { day: 0, minute: 900 } })).total).toBe(0);
+    expect((await search("", { ...auckland, openAt: { day: 6, minute: 600 } })).total).toBe(0);
   });
 
   it("keeps the total on a page past the end", async () => {

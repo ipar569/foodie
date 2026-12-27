@@ -6,7 +6,10 @@
  * - Within FAR metres, the same name (>= NAME_SAME), or the same phone number, or the same website.
  * Of several candidates the most alike name wins, then the nearest.
  */
+import { distanceMetres } from "@/lib/geo";
 import { slugify } from "@/lib/osm/normalise";
+
+export { distanceMetres };
 
 export const NEAR_METRES = 100;
 export const FAR_METRES = 250;
@@ -28,15 +31,6 @@ export interface Probe {
   lat: number;
   phone: string | null;
   website: string | null;
-}
-
-/** Great-circle distance in metres. */
-export function distanceMetres(a: { lon: number; lat: number }, b: { lon: number; lat: number }): number {
-  const rad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * rad;
-  const dLon = (b.lon - a.lon) * rad;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
 }
 
 /** Words that say what kind of place it is rather than which one. */

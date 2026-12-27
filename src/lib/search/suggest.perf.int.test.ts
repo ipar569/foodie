@@ -6,11 +6,34 @@ import { suggest } from ".";
 const P95_BUDGET_MS = 150;
 
 /** What people type, one keystroke at a time from two letters, plus typos and macron-free spellings. */
-const WORDS = ["ramen", "dumplings", "golden dragon", "pizza", "fish and chips", "ponsonby", "japanese", "kowhai cafe"];
-const TYPOS = ["ramne", "dumplngs", "piza", "mangere", "orakei", "tui", "pohutukawa", "butter chiken", "noodel bar"];
-const QUERIES = [...WORDS.flatMap((w) => Array.from({ length: w.length - 1 }, (_, i) => w.slice(0, i + 2))), ...TYPOS];
+const WORDS = [
+  "ramen",
+  "dumplings",
+  "golden dragon",
+  "pizza",
+  "fish and chips",
+  "ponsonby",
+  "japanese",
+  "kowhai cafe",
+];
+const TYPOS = [
+  "ramne",
+  "dumplngs",
+  "piza",
+  "mangere",
+  "orakei",
+  "tui",
+  "pohutukawa",
+  "butter chiken",
+  "noodel bar",
+];
+const QUERIES = [
+  ...WORDS.flatMap((w) => Array.from({ length: w.length - 1 }, (_, i) => w.slice(0, i + 2))),
+  ...TYPOS,
+];
 
-const percentile = (sorted: number[], p: number) => sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)];
+const percentile = (sorted: number[], p: number) =>
+  sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)];
 
 // Data: the synthetic Auckland-sized city from test/integration/bulk.ts (5,700 places, 360 suburbs).
 describe("suggest performance", () => {
@@ -32,7 +55,9 @@ describe("suggest performance", () => {
     times.sort((a, b) => a - b);
     const p50 = percentile(times, 0.5);
     const p95 = percentile(times, 0.95);
-    console.log(`suggest: ${times.length} queries, p50 ${p50.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms, max ${times.at(-1)!.toFixed(1)} ms`);
+    console.log(
+      `suggest: ${times.length} queries, p50 ${p50.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms, max ${times.at(-1)!.toFixed(1)} ms`,
+    );
     expect(p95).toBeLessThan(P95_BUDGET_MS);
   }, 120_000);
 });
