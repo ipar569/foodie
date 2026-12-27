@@ -59,6 +59,8 @@ The owner chose option 1 on 2026-12-27.
 - No hosting bill at first, and US$5 a month at most until traffic is large. R2 for photos and Cloudflare
   DNS sit on the same account.
 - Risks: `proxy.ts` support is experimental, and 10 ms of CPU per request is tight for server rendering.
+  We also haven't found a statement that the Free plan allows ads; check Cloudflare's terms before ads go
+  live (M2-05), and use Workers Paid if they don't.
   **Fallback:** if the spike fails on a point we can't work around, use Netlify Free (option 2), whose
   docs claim full Cache Components support, and record that in a new ADR. The app code stays plain
   Next.js, so a move costs config, not a rewrite.
