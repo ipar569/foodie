@@ -15,8 +15,9 @@
   },
   // Lets the memory queue refresh cached pages through the worker itself.
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "foodie" }],
-  // Incremental cache for "use cache" and prerendered pages (open-next.config.ts).
-  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "<KV_NAMESPACE_ID>" }],
+  // Incremental cache for "use cache" and prerendered pages (open-next.config.ts). KV namespace
+  // "foodie-cache"; the id isn't secret.
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "b16078ebc6f04d8a8003ae0a057bd12c" }],
   // Neon through Hyperdrive (src/db/index.ts). The id isn't secret: the Neon credentials stay in
   // Cloudflare. localConnectionString is the docker-compose dev database, for `wrangler dev`.
   "hyperdrive": [
