@@ -41,7 +41,7 @@ export interface PlaceFilter {
   page?: number;
 }
 
-export const hasDatabase = () => Boolean(process.env.DATABASE_URL);
+export { hasDatabase } from "@/db";
 
 export async function getCityOverview(country: string, city: string): Promise<CityOverview> {
   "use cache";
