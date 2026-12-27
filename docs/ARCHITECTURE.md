@@ -6,14 +6,14 @@
 |---|---|---|
 | Web app | **Next.js (App Router) + TypeScript** | Server rendering and ISR are essential for SEO ("best X in Y" pages); one codebase for UI and API |
 | Styling | Tailwind CSS | Fast iteration, small CSS |
-| Database | **PostgreSQL + PostGIS** (Neon free plan recommended; decision 7 open) | Geo queries ("near me", within suburb polygon), full-text search, JSONB, one database for everything early on |
+| Database | **PostgreSQL + PostGIS** (Neon Free, reached through Cloudflare Hyperdrive; decision 7) | Geo queries ("near me", within suburb polygon), full-text search, JSONB, one database for everything early on |
 | ORM | **Drizzle** | Type-safe, SQL-like, light; good PostGIS support via custom types |
 | Auth (Phase 2) | Better Auth recommended (decision 9 open) | Magic link + Google/Apple; users stay in our database; free |
 | Search | Postgres full-text + `pg_trgm` behind one search module → Typesense if suggestions get slow or miss | Search is the home page, so it must feel instant; the module makes the swap invisible to pages |
 | Maps | MapLibre + OpenFreeMap tiles (free, no key) for our own data | Google data is never drawn on our map (see DATA_SOURCES.md) |
 | Jobs | GitHub Actions cron → queue (e.g. Inngest/Trigger.dev) later | Ingestion, score recompute, trending, widget data |
 | Images | Cloudflare R2 + Next/Image | 10 GB free, no egress fees |
-| Hosting | Free tier first: Netlify Free recommended (allows ads); Vercel Pro once ad income covers it (decision 6 open). Cloudflare DNS | Vercel's free Hobby plan is non-commercial only, so it can't host a site with ads |
+| Hosting | **Cloudflare Workers via OpenNext**, Free plan first, Workers Paid (US$5/month) when limits bite; R2 for the Next.js cache; Cloudflare DNS (decision 6, [ADR 0003](adr/0003-hosting.md)) | US$0 at first and US$5/month at most until traffic is large; supports Next.js 16 and `"use cache"`; app, cache, photos and DNS on one account. Netlify Free is the fallback |
 | Analytics | Cloudflare Web Analytics or Umami free tier + Google Search Console | Privacy-friendly, no cookies, free |
 | CI | GitHub Actions: lint, typecheck, test, build | |
 

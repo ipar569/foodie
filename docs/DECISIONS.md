@@ -9,6 +9,10 @@ file and the docs it affects in the same commit.
 | # | Decision | What we do | Agreed |
 |---|---|---|---|
 | 2 | Repo visibility | Make the GitHub repo private before monetisation work starts (M2) | 2026-12-23 |
+| 3 | Launch city | Auckland first; Wellington and Christchurch added during M1 (M1-14), so all three are browsable at launch | 2026-12-27 |
+| 4 | Place catalogue | OpenStreetMap as the base, with Foursquare OS Places open data (Apache 2.0) filling gaps (M1-15) | 2026-12-27 |
+| 6 | Hosting | Cloudflare Workers via OpenNext, on the Free plan first and Workers Paid (US$5/month) if CPU or request limits bite. A spike opens M1-01; Netlify Free is the fallback if it fails ([ADR 0003](adr/0003-hosting.md)) | 2026-12-27 |
+| 7 | Database | Neon Free (hosted Postgres + PostGIS), reached from Cloudflare through Hyperdrive ([ADR 0003](adr/0003-hosting.md)) | 2026-12-27 |
 | 8 | Maps | MapLibre with OpenFreeMap tiles (free, no key); self-host an NZ PMTiles extract if the free service fails us ([ADR 0002](adr/0002-maps.md)) | 2026-12-24 |
 | 14 | Mobile | Installable web app (PWA). No native app for now | 2026-12-23 |
 | 15 | Business structure | Register an NZ limited company before earning any revenue | 2026-12-23 |
@@ -35,11 +39,7 @@ Each row shows the current recommendation; none of these is agreed yet.
 | # | Decision | Current recommendation | Decide by |
 |---|---|---|---|
 | 1 | Brand name and domain | A distinctive name, with .co.nz and .com bought before launch ("Foodie" is too generic to trademark) | M2 |
-| 3 | Launch city | Auckland, then Wellington and Christchurch | M1 |
-| 4 | Place catalogue | OpenStreetMap, plus Foursquare open data to fill gaps | M1 |
 | 5 | Google ratings on place pages | Live Google rating, loaded on tap and capped at Google's free monthly lookups; a Google Maps link once the cap is reached | M2 |
-| 6 | Hosting | Netlify Free from the start (allows ads); Vercel Pro once ad income covers it | M2 |
-| 7 | Database | Neon (hosted Postgres + PostGIS), free plan first | M2 |
 | 9 | Accounts and sign-in | Better Auth, running inside the app | M3 |
 | 10 | Search | Postgres full-text and fuzzy search behind one search module; move to Typesense if suggestions get slow or miss | M1 |
 | 11 | Analytics | Cloudflare Web Analytics or Umami Cloud free tier (no cookies) | M2 |
