@@ -39,7 +39,7 @@ cover the new monthly cost with room to spare. One part at a time, the most-used
 
 | Part | Free start | Upgrade when | Paid upgrade |
 |---|---|---|---|
-| App hosting | Netlify Free (commercial use allowed) | Free credits run out, or pages get slow | Vercel Pro (~US$20/month + usage) |
+| App hosting | Cloudflare Workers Free via OpenNext (100,000 requests a day, 10 ms CPU per request) | Pages go over the CPU limit, or traffic nears 100,000 requests a day | Workers Paid (US$5/month, 10M requests included) |
 | Database | Neon Free | Storage near the free limit, or compute runs out | Neon paid plan (usage-based) |
 | Google ratings | Free monthly allowance (~1,000 lookups); tap to load; hard daily quota | Ad income per 1,000 page views clearly beats the lookup cost | Raise the quota, keep tap-to-load (~US$20 per 1,000 past the free allowance) |
 | Maps | OpenFreeMap | Outages, or a custom style is needed | MapTiler paid plan or self-hosted tiles |

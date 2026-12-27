@@ -44,7 +44,7 @@ then roughly US$20–40 per 1,000. Basic fields (name, address, location) are mu
 | **TripAdvisor Content API** | Good restaurant coverage | Free tier exists, with strict display and attribution rules. Same no-derivative-ranking constraints. Display only. |
 | **Yelp Fusion** | Weak in NZ | Restrictive terms, not worth it. |
 | **Zomato** | Left NZ | Not available. |
-| **Foursquare Places API** | Decent POI coverage | More permissive terms for storing POI data (check the current licence). Good for **place discovery and categories**. |
+| **Foursquare Places API** | Decent POI coverage | Not needed: we use Foursquare's open data instead (OS Places, section 3). |
 | **Scraping any review site** | ❌ | Breaches ToS, creates legal risk and gets you blocked. Don't. |
 
 ## 3. Open and public data (can store and derive from)
@@ -52,6 +52,7 @@ then roughly US$20–40 per 1,000. Basic fields (name, address, location) are mu
 | Source | Use | Licence |
 |---|---|---|
 | **OpenStreetMap** (amenity=restaurant/cafe/fast_food…) | Base list of places, cuisine tags, coordinates | ODbL: attribution, and share-alike applies to derived *databases* |
+| **Foursquare OS Places** | Fills gaps in the OSM place list; categories (decision 4, M1-15) | Apache 2.0: keep the licence and its notice. Needs a free Places Portal account and access token; served as an Iceberg catalog, read with DuckDB |
 | **LINZ** (Land Information NZ) | Addresses, suburb boundaries | CC BY 4.0 |
 | **Stats NZ** geographic boundaries | Region / territorial authority / SA2 areas | CC BY 4.0 |
 | **Council food safety grades** (e.g. Auckland Council Food Grades, which some councils publish) | "Food safety grade A" badge, a trust signal | Check each council's terms |

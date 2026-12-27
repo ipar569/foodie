@@ -66,7 +66,7 @@ Which widgets show, and in what order, is configuration per city, so it can chan
 ### Phase 0: Foundations (weeks 0–2)
 - [x] Repo, Next.js app, CI
 - [x] Postgres + PostGIS (local via Docker), Drizzle schema, migrations
-- [ ] Hosted Postgres on a free tier (Neon recommended; decision 7 open)
+- [ ] Hosted Postgres on a free tier (Neon Free; decision 7) and a hosted preview on Cloudflare (decision 6)
 - [x] Auckland seeded from OpenStreetMap (~5,700 places, 360 suburbs)
 - [ ] Seed Wellington and Christchurch
 - [ ] Decide on data sources and sign up for API keys (see DATA_SOURCES.md)

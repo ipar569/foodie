@@ -39,6 +39,7 @@ PLAN.md, M3 is Phase 2, M4 is Phase 3.
 ## Decisions each milestone needs
 
 Work waits on these. The recommendation in DECISIONS.md is assumed unless the owner says otherwise.
+Decisions 3, 4, 6 and 7 were agreed on 2026-12-27, and 8 on 2026-12-24.
 
 | Decision | Needed for | Needed before |
 |---|---|---|
@@ -68,7 +69,7 @@ suburb, cuisine and dish pages. No accounts, no ads served, no Google data.
 
 | # | Item | Size | Done when | Depends on |
 |---|---|---|---|---|
-| M1-01 | **Hosted preview.** Neon project with PostGIS and pg_trgm; Netlify site deploying `main`, with a preview for each PR; migrations run from CI with the database URL as a secret. First, a spike confirming Netlify runs this app's Next.js 16 features (`cacheComponents`, `"use cache"`). | M | A merged PR is live on the preview URL within minutes, reading Neon | decisions 6, 7 |
+| M1-01 | **Hosted preview.** Neon project with PostGIS and pg_trgm; Cloudflare Workers via OpenNext deploying `main` from GitHub Actions, with a preview for each PR; R2 incremental cache; Hyperdrive to Neon; migrations run from CI with the database URL as a secret. First, the spike in [ADR 0003](adr/0003-hosting.md): `"use cache"`, `proxy.ts` 308s and 404s, sitemap and OG images, Neon through Hyperdrive, and CPU time per request against the Free plan's 10 ms. If it fails, fall back to Netlify Free. | M | A merged PR is live on the preview URL within minutes, reading Neon | decisions 6, 7 |
 | M1-02 | **Integration tests.** Vitest project that runs against Postgres + PostGIS (a service container in CI, Docker locally) with a small fixture seed | S | `npm run test:int` passes locally and in CI; first query test for `listCityPlaces` | |
 | M1-03 | **E2E tests.** Playwright with an `e2e` CI job (the foundation template, adapted for npm) | S | One smoke test (home → city → place) runs on every PR; traces uploaded on failure | M1-02 |
 
@@ -169,8 +170,8 @@ deletion work end to end.
 
 | When | Task |
 |---|---|
-| Start of M1 | Decide 6, 7, 8, 10 (or accept the recommendations); create Neon and Netlify accounts |
-| During M1 | Decide 3 and 4; write the first editorial lists |
+| Start of M1 | Decide 10 (or accept the recommendation); create Neon and Cloudflare accounts and add their tokens as GitHub Actions secrets (M1-01) |
+| During M1 | Create a Foursquare Places Portal account for the OS Places access token (M1-15); write the first editorial lists |
 | Before M2 | Choose the brand and buy the domain (decision 1); trademark check; Google Cloud account with a budget alert; decide on GitHub Pro before making the repo private |
 | During M2 | Register the NZ company (decision 15) before revenue; apply for AdSense; review the legal pages |
 | Before M3 | Decide 9 and 13; write the review content policy |
