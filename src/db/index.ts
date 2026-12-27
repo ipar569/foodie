@@ -14,6 +14,24 @@ function onWorkers(): boolean {
   return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 }
 
+/** The Worker's Hyperdrive binding, or undefined outside a request or when it's missing. */
+function hyperdriveUrl(): string | undefined {
+  try {
+    return (getCloudflareContext().env as HyperdriveEnv).HYPERDRIVE?.connectionString;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Whether a database is configured: the Hyperdrive binding on Workers, DATABASE_URL under Node.
+ * Pages and route handlers check this before querying, so the app still builds and renders
+ * without a database. The hosted Worker has no DATABASE_URL, only the binding.
+ */
+export function hasDatabase(): boolean {
+  return onWorkers() ? Boolean(hyperdriveUrl()) : Boolean(process.env.DATABASE_URL);
+}
+
 /** Lazily-created Node client so pages that don't need the DB still build without one. */
 let _db: Database | undefined;
 
