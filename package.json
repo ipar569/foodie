@@ -20,13 +20,16 @@
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
     "fsq:import": "tsx --env-file-if-exists=.env.local scripts/import-fsq.ts",
     "scores:compute": "tsx --env-file-if-exists=.env.local scripts/compute-scores.ts",
-    "lists:check": "tsx --env-file-if-exists=.env.local scripts/check-lists.ts"
+    "lists:check": "tsx --env-file-if-exists=.env.local scripts/check-lists.ts",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare preview"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "drizzle-orm": "^0.45.4",
     "maplibre-gl": "^6.23.1",
     "next": "16.5.3",
-    "postgres": "^4.3.0",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -35,6 +38,7 @@
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
@@ -43,7 +47,8 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=22"

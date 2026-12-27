@@ -58,7 +58,9 @@ export async function getPlace(shortId: string): Promise<PlaceDetail | null> {
   cacheLife("hours");
   cacheTag(`place:${shortId}`);
 
-  const [r] = await db().execute<Row>(sql`
+  const {
+    rows: [r],
+  } = await db().execute<Row>(sql`
     select
       p.short_id as "shortId",
       p.slug,
@@ -116,7 +118,7 @@ export async function getNearbyPlaces(shortId: string): Promise<NearbyPlace[]> {
   cacheLife("hours");
   cacheTag(`place:${shortId}`);
 
-  const rows = await db().execute<NearbyPlace>(sql`
+  const { rows } = await db().execute<NearbyPlace>(sql`
     select
       n.short_id as "shortId",
       n.slug,

@@ -1,0 +1,32 @@
+// Cloudflare Worker for the hosted site, built by OpenNext (`npm run cf:build`). Deployed from
+// GitHub Actions only (.github/workflows/deploy.yml); see docs/adr/0003-hosting.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "foodie",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // foodie.ipar569.workers.dev, plus pr-<N>-foodie.ipar569.workers.dev for pull requests.
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  // Lets the memory queue refresh cached pages through the worker itself.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "foodie" }],
+  // Incremental cache for "use cache" and prerendered pages (open-next.config.ts). KV namespace
+  // "foodie-cache"; the id isn't secret.
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "b16078ebc6f04d8a8003ae0a057bd12c" }],
+  // Neon through Hyperdrive (src/db/index.ts). The id isn't secret: the Neon credentials stay in
+  // Cloudflare. localConnectionString is the docker-compose dev database, for `wrangler dev`.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "a064a70f116848e898bf201aa7d59f9e",
+      "localConnectionString": "postgres://foodie:foodie@localhost:5432/foodie",
+    },
+  ],
+  // Logs and CPU time per request in the dashboard (ADR 0003, spike check 5).
+  "observability": { "enabled": true },
+}

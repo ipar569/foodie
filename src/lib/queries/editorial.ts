@@ -45,7 +45,7 @@ export async function resolveEditorialLists(
   const ids = [...new Set(mine.flatMap((l) => l.places.map((p) => p.id)))];
   if (!ids.length) return [];
 
-  const rows = await db().execute<Row>(sql`
+  const { rows } = await db().execute<Row>(sql`
     select p.short_id as "shortId", p.slug, p.name, a.name as suburb, s.score
     from place p
     join city ci on ci.id = p.city_id

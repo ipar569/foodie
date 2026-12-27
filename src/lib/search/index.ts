@@ -170,10 +170,10 @@ export async function suggest(query: string, city: CityRef): Promise<Suggestions
   ]);
 
   return {
-    dishes: dishes.map(({ slug, name }) => ({ slug, name })),
-    cuisines: cuisines.map(({ slug, name }) => ({ slug, name })),
-    suburbs: suburbs.map(({ slug, name }) => ({ slug, name })),
-    places: places.map(({ shortId, slug, name, suburb }) => ({ shortId, slug, name, suburb })),
+    dishes: dishes.rows.map(({ slug, name }) => ({ slug, name })),
+    cuisines: cuisines.rows.map(({ slug, name }) => ({ slug, name })),
+    suburbs: suburbs.rows.map(({ slug, name }) => ({ slug, name })),
+    places: places.rows.map(({ shortId, slug, name, suburb }) => ({ shortId, slug, name, suburb })),
   };
 }
 
@@ -215,7 +215,9 @@ export async function search(query: string, filters: SearchFilters): Promise<Sea
 
   const { cuisine, dish, suburb, openAt } = filters;
   const open = openAt ? openNowSql(sql`p.hours`, openAt) : sql`true`;
-  const [result] = await db().execute<{ total: number; rows: PlaceRow[] }>(sql`
+  const {
+    rows: [result],
+  } = await db().execute<{ total: number; rows: PlaceRow[] }>(sql`
     with ${textCtes}
     hit as (
       select p.id, p.name, ${rel} as rel

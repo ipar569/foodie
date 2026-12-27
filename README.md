@@ -23,7 +23,7 @@ in the spirit of Japan's Tabelog. Launching as **Foodie NZ** (Auckland first), b
 
 ## Tech
 
-Next.js (App Router) · TypeScript · Tailwind · PostgreSQL + PostGIS · Drizzle ORM · Vitest · GitHub Actions
+Next.js (App Router) · TypeScript · Tailwind · PostgreSQL + PostGIS · Drizzle ORM · Vitest · GitHub Actions · Cloudflare Workers (OpenNext) · Neon
 
 ## Getting started
 
@@ -54,6 +54,15 @@ After changing `src/db/schema.ts`, run `npm run db:generate` to create a new mig
 | `npm run scores:compute` | Recompute `place_score` and `dish_score` from reviews and editorial picks; safe to re-run (docs/RANKING.md) |
 | `npm run lists:check` | Check the editorial lists in `content/lists/` against the database: fails if a pick is missing, closed or in another city |
 | `npm run db:studio` | Browse the DB |
+| `npm run cf:build` / `npm run cf:preview` | Build the Cloudflare Worker with OpenNext and run it locally on Wrangler (reads the docker compose database through the Hyperdrive binding's local connection string) |
+
+## Hosted preview
+
+`main` deploys to https://foodie.ipar569.workers.dev and each pull request uploads a version at
+`https://pr-<N>-foodie.ipar569.workers.dev` (`.github/workflows/deploy.yml`): Cloudflare Workers via OpenNext,
+reading Neon through Hyperdrive, with the page cache in Workers KV ([ADR 0003](docs/adr/0003-hosting.md)).
+Deploys on `main` run `npm run db:migrate` against Neon first. The preview tells search engines to stay
+away (`SITE_NOINDEX=1`) until launch.
 
 ## Project layout
 

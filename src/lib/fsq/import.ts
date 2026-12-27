@@ -110,7 +110,7 @@ export async function importFsqCity(
         from ${places} p
         where p.city_id = ${city.id}
       `)
-    ).map((x): CityPlace => ({
+    ).rows.map((x): CityPlace => ({
       id: x.id,
       shortId: x.short_id,
       name: x.name,

@@ -4,9 +4,9 @@
  * Postgres + PostGIS: `docker compose up -d` locally, a service container in CI.
  */
 import { fileURLToPath } from "node:url";
-import postgres from "postgres";
-import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { Client } from "pg";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
 import * as schema from "@/db/schema";
 
 const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url));
@@ -22,16 +22,17 @@ export function throwawayName(url: string): string {
 
 export async function resetDatabase(
   url: string,
-  seed: (db: PostgresJsDatabase<typeof schema>) => Promise<void>,
+  seed: (db: NodePgDatabase<typeof schema>) => Promise<void>,
 ): Promise<void> {
   const name = throwawayName(url);
 
   const adminUrl = new URL(url);
   adminUrl.pathname = "/postgres";
-  const admin = postgres(adminUrl.href, { max: 1, onnotice: () => {} });
+  const admin = new Client({ connectionString: adminUrl.href });
   try {
-    await admin.unsafe(`drop database if exists "${name}" with (force)`);
-    await admin.unsafe(`create database "${name}"`);
+    await admin.connect();
+    await admin.query(`drop database if exists "${name}" with (force)`);
+    await admin.query(`create database "${name}"`);
   } catch (e) {
     throw new Error(
       `Could not reach the test database at ${adminUrl.host}. Is Postgres running (docker compose up -d)?`,
@@ -41,8 +42,9 @@ export async function resetDatabase(
     await admin.end();
   }
 
-  const client = postgres(url, { max: 1, onnotice: () => {} });
+  const client = new Client({ connectionString: url });
   try {
+    await client.connect();
     const db = drizzle(client, { schema });
     await migrate(db, { migrationsFolder });
     await seed(db);

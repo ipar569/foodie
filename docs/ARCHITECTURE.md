@@ -13,7 +13,7 @@
 | Maps | MapLibre + OpenFreeMap tiles (free, no key) for our own data | Google data is never drawn on our map (see DATA_SOURCES.md) |
 | Jobs | GitHub Actions cron → queue (e.g. Inngest/Trigger.dev) later | Ingestion, score recompute, trending, widget data |
 | Images | Cloudflare R2 + Next/Image | 10 GB free, no egress fees |
-| Hosting | **Cloudflare Workers via OpenNext**, Free plan first, Workers Paid (US$5/month) when limits bite; R2 for the Next.js cache; Cloudflare DNS (decision 6, [ADR 0003](adr/0003-hosting.md)) | US$0 at first and US$5/month at most until traffic is large; supports Next.js 16 and `"use cache"`; app, cache, photos and DNS on one account. Netlify Free is the fallback |
+| Hosting | **Cloudflare Workers via OpenNext**, Free plan first, Workers Paid (US$5/month) when limits bite; Workers KV for the Next.js cache; Cloudflare DNS (decision 6, [ADR 0003](adr/0003-hosting.md)) | US$0 at first and US$5/month at most until traffic is large; supports Next.js 16 and `"use cache"`; app, cache, photos and DNS on one account (R2 needs a card on file, so it waits until photos need it). Netlify Free is the fallback |
 | Analytics | Cloudflare Web Analytics or Umami free tier + Google Search Console | Privacy-friendly, no cookies, free |
 | CI | GitHub Actions: lint, typecheck, test, build | |
 

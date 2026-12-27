@@ -27,7 +27,7 @@ export async function listNewOpenings(country: string, city: string, limit = 30)
   cacheLife("hours");
   cacheTag(`city:${country}:${city}`);
 
-  const rows = await db().execute<NewOpening>(sql`
+  const { rows } = await db().execute<NewOpening>(sql`
     with c as (
       select ci.id, co.timezone, (now() at time zone co.timezone)::date as today
       from city ci join country co on co.code = ci.country_code

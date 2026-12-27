@@ -12,11 +12,11 @@ jobs:
   # Job name "build-test" is a required status check in the protect-main ruleset.
   build-test:
     runs-on: ubuntu-latest
-    # Postgres + PostGIS for `npm run test:int`; same image as docker-compose.yml.
+    # Postgres + PostGIS for `npm run test:int`; the same major versions as Neon (Postgres 18, PostGIS 3.6).
     # Throwaway test credentials only, matching the default TEST_DATABASE_URL.
     services:
       postgres:
-        image: postgis/postgis:17-3.5
+        image: postgis/postgis:18-3.6
         env:
           POSTGRES_USER: foodie
           POSTGRES_PASSWORD: foodie
@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgis/postgis:17-3.5
+        image: postgis/postgis:18-3.6
         env:
           POSTGRES_USER: foodie
           POSTGRES_PASSWORD: foodie

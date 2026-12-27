@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { breadcrumbJsonLd, DEFAULT_OG_IMAGE, pageMetadata } from "./seo";
+import { breadcrumbJsonLd, DEFAULT_OG_IMAGE, pageMetadata, robotsRules } from "./seo";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -58,5 +58,24 @@ describe("breadcrumbJsonLd", () => {
         },
       ],
     });
+  });
+});
+
+describe("robotsRules", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("lets crawlers in except for search, near-you and the API", () => {
+    expect(robotsRules(false)).toEqual({
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/search", "/near", "/api/"],
+    });
+  });
+
+  it("shuts crawlers out of the preview with SITE_NOINDEX=1", () => {
+    vi.stubEnv("SITE_NOINDEX", "1");
+    expect(robotsRules()).toEqual({ userAgent: "*", disallow: "/" });
+    vi.stubEnv("SITE_NOINDEX", "");
+    expect(robotsRules().allow).toBe("/");
   });
 });

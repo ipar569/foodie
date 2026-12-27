@@ -29,7 +29,7 @@ export async function listPlacesNear(lat: number, lon: number, limit: number): P
   // A box around the point first, so the geometry index on place.location does the narrowing.
   const dLat = NEAR_RADIUS_M / 111_000;
   const dLon = NEAR_RADIUS_M / (111_000 * Math.max(Math.cos((lat * Math.PI) / 180), 0.01));
-  const rows = await db().execute<NearPlace>(sql`
+  const { rows } = await db().execute<NearPlace>(sql`
     with here as (select st_setsrid(st_makepoint(${lon}, ${lat}), 4326)::geography as g)
     select
       p.short_id as "shortId",
