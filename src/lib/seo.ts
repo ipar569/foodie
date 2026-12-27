@@ -65,3 +65,15 @@ export function breadcrumbJsonLd(crumbs: Crumb[], currentPath: string) {
     })),
   };
 }
+
+/** Paths crawlers skip: search results are endless thin pages, /near has nothing without the
+ * visitor's position, and the API isn't for crawlers. */
+const DISALLOW = ["/search", "/near", "/api/"];
+
+/**
+ * robots.txt rules. With SITE_NOINDEX=1 at build time (the workers.dev preview) the whole site is
+ * off limits, so the preview never competes with the real domain in search results.
+ */
+export function robotsRules(noindex = process.env.SITE_NOINDEX === "1") {
+  return noindex ? { userAgent: "*", disallow: "/" } : { userAgent: "*", allow: "/", disallow: DISALLOW };
+}

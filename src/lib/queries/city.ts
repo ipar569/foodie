@@ -49,7 +49,9 @@ export async function getCityOverview(country: string, city: string): Promise<Ci
   cacheTag(`city:${country}:${city}`);
 
   const d = db();
-  const [{ total }] = await d.execute<{ total: number }>(sql`
+  const {
+    rows: [{ total }],
+  } = await d.execute<{ total: number }>(sql`
     select count(*)::int as total
     from place p join city ci on ci.id = p.city_id
     where ci.country_code = ${country} and ci.slug = ${city} and p.status = 'open'
@@ -86,7 +88,7 @@ export async function getCityOverview(country: string, city: string): Promise<Ci
     order by count desc, a.name
     limit 24
   `);
-  return { total, cuisines: [...cuisines], dishes: [...dishes], suburbs: [...suburbs] };
+  return { total, cuisines: cuisines.rows, dishes: dishes.rows, suburbs: suburbs.rows };
 }
 
 export type BrowseKind = "suburb" | "cuisine" | "dish";
@@ -112,7 +114,9 @@ export async function getBrowseName(
     cuisine: sql`select name from category where kind = 'cuisine' and slug = ${slug}`,
     dish: sql`select name from dish where slug = ${slug}`,
   }[kind];
-  const [row] = await db().execute<{ name: string }>(query);
+  const {
+    rows: [row],
+  } = await db().execute<{ name: string }>(query);
   return row?.name ?? null;
 }
 
@@ -126,7 +130,7 @@ export async function listCityPlaces(
   cacheTag(`city:${country}:${city}`);
 
   const offset = (Math.max(1, page) - 1) * PAGE_SIZE;
-  const rows = await db().execute<PlaceRow & { total: number }>(sql`
+  const { rows } = await db().execute<PlaceRow & { total: number }>(sql`
     select
       p.short_id as "shortId",
       p.slug,
@@ -235,5 +239,5 @@ export async function getSearchFacets(country: string, city: string): Promise<Se
       order by a.name, a.slug
     `),
   ]);
-  return { cuisines: [...cuisines], dishes: [...dishes], suburbs: [...suburbs] };
+  return { cuisines: cuisines.rows, dishes: dishes.rows, suburbs: suburbs.rows };
 }

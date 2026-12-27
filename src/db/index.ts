@@ -1,18 +1,49 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { PgDatabase } from "drizzle-orm/pg-core";
-import { drizzle, type PostgresJsQueryResultHKT } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle, type NodePgDatabase, type NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "./schema";
 
-const url = process.env.DATABASE_URL;
+type Database = NodePgDatabase<typeof schema> & { $client: Pool };
 
-/** Lazily-created DB client so pages that don't need the DB still build without one. */
-let _db: ReturnType<typeof drizzle<typeof schema>> | undefined;
+/** The Hyperdrive binding as the Worker sees it (see wrangler.jsonc). */
+type HyperdriveEnv = { HYPERDRIVE?: { connectionString: string } };
 
-export function db() {
+/** True inside a Cloudflare Worker (the hosted site), false under Node (dev, tests, scripts). */
+function onWorkers(): boolean {
+  return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+}
+
+/** Lazily-created Node client so pages that don't need the DB still build without one. */
+let _db: Database | undefined;
+
+/**
+ * On Workers a client can't be shared between requests (no I/O across request contexts), so each
+ * request gets its own, keyed by its ExecutionContext. Hyperdrive pools the connections to Neon,
+ * so a new client per request is cheap. Cloudflare recommends node-postgres for Drizzle over
+ * Hyperdrive; Postgres.js through Drizzle is not supported there.
+ */
+const perRequest = new WeakMap<object, Database>();
+
+export function db(): Database {
+  if (onWorkers()) {
+    const { env, ctx } = getCloudflareContext();
+    let d = perRequest.get(ctx);
+    if (!d) {
+      const url = (env as HyperdriveEnv).HYPERDRIVE?.connectionString;
+      if (!url) throw new Error("The HYPERDRIVE binding is missing. Check wrangler.jsonc.");
+      // Workers allow 6 concurrent outbound connections per request.
+      d = drizzle(new Pool({ connectionString: url, max: 5 }), { schema });
+      perRequest.set(ctx, d);
+    }
+    return d;
+  }
+
+  const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
-  _db ??= drizzle(postgres(url, { max: 5 }), { schema });
+  _db ??= drizzle(new Pool({ connectionString: url, max: 5 }), { schema });
   return _db;
 }
 
 /** The database or a transaction on it, for code that works on either (jobs, seeding, tests). */
-export type Db = PgDatabase<PostgresJsQueryResultHKT, typeof schema>;
+export type Db = PgDatabase<NodePgQueryResultHKT, typeof schema>;

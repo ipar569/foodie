@@ -7,7 +7,9 @@ import { openNowSql, type OpenAt } from "./open";
 /** Ask Postgres whether these stored hours are open at `at`. */
 async function openInSql(hours: unknown, at: OpenAt): Promise<boolean> {
   const value = hours === null ? sql`null::jsonb` : sql`${JSON.stringify(hours)}::jsonb`;
-  const [row] = await db().execute<{ open: boolean }>(sql`select ${openNowSql(value, at)} as open`);
+  const {
+    rows: [row],
+  } = await db().execute<{ open: boolean }>(sql`select ${openNowSql(value, at)} as open`);
   return row.open;
 }
 

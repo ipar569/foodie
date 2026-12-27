@@ -57,7 +57,7 @@ function toInput(r: ReviewRow): ReviewInput {
 /** Reviews (dishId null) and dish ratings, with what score.ts needs about each reviewer. */
 async function loadReviews(d: Db, now: Date): Promise<ReviewRow[]> {
   const at = now.toISOString();
-  const rows = await d.execute<ReviewRow>(sql`
+  const { rows } = await d.execute<ReviewRow>(sql`
     with counted as (
       select * from review where moderation_state in ('visible', 'flagged')
     ),

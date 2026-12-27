@@ -3,11 +3,11 @@
  * chosen to exercise filters, city scoping, status and ordering. Keep it small; add
  * rows only when a test needs them.
  */
-import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as s from "@/db/schema";
 import { toPlaceHours } from "@/lib/hours";
 
-type Db = PostgresJsDatabase<typeof s>;
+type Db = NodePgDatabase<typeof s>;
 
 const point = (x: number, y: number) => ({ x, y });
 

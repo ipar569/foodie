@@ -256,5 +256,5 @@ export async function assignNearestAreas(tx: Tx, cityId: string): Promise<number
     )
     where p.city_id = ${cityId} and p.area_id is null
   `);
-  return res.count ?? 0;
+  return res.rowCount ?? 0;
 }

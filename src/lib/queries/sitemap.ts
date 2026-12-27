@@ -19,7 +19,7 @@ export async function listBrowseEntries(): Promise<BrowseEntry[]> {
 
   const live = COUNTRIES.flatMap((c) => c.cities.filter((x) => x.live).map((x) => `${c.code}/${x.slug}`));
   if (live.length === 0) return [];
-  const rows = await db().execute<BrowseEntry>(sql`
+  const { rows } = await db().execute<BrowseEntry>(sql`
     with p as (
       select p.id, p.area_id, ci.country_code as country, ci.slug as city
       from place p join city ci on ci.id = p.city_id
@@ -50,9 +50,9 @@ export async function countSitemapPlaces(): Promise<number> {
   cacheLife("hours");
   cacheTag("sitemap");
 
-  const [{ n }] = await db().execute<{ n: number }>(
-    sql`select count(*)::int as n from place where status <> 'closed'`,
-  );
+  const {
+    rows: [{ n }],
+  } = await db().execute<{ n: number }>(sql`select count(*)::int as n from place where status <> 'closed'`);
   return n;
 }
 
@@ -62,7 +62,7 @@ export async function listSitemapPlaces(chunk: number): Promise<SitemapUrl[]> {
   cacheLife("hours");
   cacheTag("sitemap");
 
-  const rows = await db().execute<{ slug: string; shortId: string; lastModified: string }>(sql`
+  const { rows } = await db().execute<{ slug: string; shortId: string; lastModified: string }>(sql`
     select slug, short_id as "shortId",
       to_char(updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as "lastModified"
     from place

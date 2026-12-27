@@ -5,10 +5,10 @@
  * all scoped to Auckland or Wellington, see none of it.
  */
 import { sql } from "drizzle-orm";
-import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as s from "@/db/schema";
 
-type Db = PostgresJsDatabase<typeof s>;
+type Db = NodePgDatabase<typeof s>;
 
 export const BULK_CITY = { country: "nz", city: "bulkton" };
 
