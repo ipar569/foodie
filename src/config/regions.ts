@@ -29,8 +29,8 @@ export const COUNTRIES: CountryConfig[] = [
     timezone: "Pacific/Auckland",
     cities: [
       { slug: "auckland", name: "Auckland", live: true },
-      { slug: "wellington", name: "Wellington", live: false },
-      { slug: "christchurch", name: "Christchurch", live: false },
+      { slug: "wellington", name: "Wellington", live: true },
+      { slug: "christchurch", name: "Christchurch", live: true },
       { slug: "hamilton", name: "Hamilton", live: false },
       { slug: "tauranga", name: "Tauranga", live: false },
       { slug: "dunedin", name: "Dunedin", live: false },

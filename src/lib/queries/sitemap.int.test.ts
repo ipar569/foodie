@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { countSitemapPlaces, listBrowseEntries, listSitemapPlaces } from "./sitemap";
 
-// Data: test/integration/fixture.ts (plus the bulk test city, which isn't live)
+// Data: test/integration/fixture.ts (plus the bulk test city, which isn't live).
+// Auckland and Wellington are both live.
 describe("listBrowseEntries", () => {
   it("lists suburbs, cuisines and dishes with open places in live cities only", async () => {
     expect(await listBrowseEntries()).toEqual([
@@ -12,6 +13,9 @@ describe("listBrowseEntries", () => {
       // Māngere has no places; the cafe venue type isn't a cuisine.
       { country: "nz", city: "auckland", kind: "suburb", slug: "mt-eden" },
       { country: "nz", city: "auckland", kind: "suburb", slug: "ponsonby" },
+      // Wellington Ramen; the fixture gives Wellington no suburbs.
+      { country: "nz", city: "wellington", kind: "cuisine", slug: "japanese" },
+      { country: "nz", city: "wellington", kind: "dish", slug: "ramen" },
     ]);
   });
 });

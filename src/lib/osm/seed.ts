@@ -25,7 +25,10 @@ import type { NormalisedPlace, NormalisedSuburb } from "./normalise";
 import type { OsmRegion } from "./regions";
 
 const CHUNK = 500;
-const NEAREST_AREA_MAX_METRES = 6000;
+/** A place farther than this from every suburb point of its city gets no suburb. */
+export const NEAREST_AREA_MAX_METRES = 6000;
+
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 function chunks<T>(xs: T[], n = CHUNK): T[][] {
   const out: T[][] = [];
@@ -223,19 +226,8 @@ export async function seedCity(
     log(`  new place dishes: ${pdRows.length}`);
 
     /* Places without a matching addr:suburb -> nearest suburb point within range. */
-    const res = await tx.execute(sql`
-      update ${places} p
-      set area_id = (
-        select a.id from ${areas} a
-        where a.city_id = p.city_id
-          and a.centre is not null
-          and st_dwithin(a.centre::geography, p.location::geography, ${NEAREST_AREA_MAX_METRES})
-        order by a.centre <-> p.location
-        limit 1
-      )
-      where p.city_id = ${city.id} and p.area_id is null
-    `);
-    log(`  nearest-suburb fallback applied to ${res.count ?? "?"} places`);
+    const fallback = await assignNearestAreas(tx, city.id);
+    log(`  nearest-suburb fallback applied to ${fallback} places`);
 
     const [{ unassigned }] = await tx
       .select({ unassigned: sql<number>`count(*)::int` })
@@ -248,4 +240,21 @@ export async function seedCity(
       .where(eq(places.cityId, city.id));
     return { places: placeIdByShort.size, newPlaces: firstSeenAt ? total - existingPlaces : 0 };
   });
+}
+
+/** Give each place in a city that has no suburb the nearest suburb point within range. Returns how many changed. */
+export async function assignNearestAreas(tx: Tx, cityId: string): Promise<number> {
+  const res = await tx.execute(sql`
+    update ${places} p
+    set area_id = (
+      select a.id from ${areas} a
+      where a.city_id = p.city_id
+        and a.centre is not null
+        and st_dwithin(a.centre::geography, p.location::geography, ${NEAREST_AREA_MAX_METRES})
+      order by a.centre <-> p.location
+      limit 1
+    )
+    where p.city_id = ${cityId} and p.area_id is null
+  `);
+  return res.count ?? 0;
 }

@@ -47,8 +47,10 @@ describe("sitemapFiles and parseSitemapFile", () => {
 describe("page paths", () => {
   it("lists home, countries and live cities, never search", () => {
     const paths = staticPagePaths();
-    expect(paths).toEqual(expect.arrayContaining(["/", "/nz", "/nz/auckland"]));
-    expect(paths).not.toContain("/nz/wellington");
+    expect(paths).toEqual(
+      expect.arrayContaining(["/", "/nz", "/nz/auckland", "/nz/wellington", "/nz/christchurch"]),
+    );
+    expect(paths).not.toContain("/nz/hamilton");
     expect(paths.some((p) => p.startsWith("/search"))).toBe(false);
   });
 

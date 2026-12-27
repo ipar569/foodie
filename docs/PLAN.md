@@ -68,7 +68,7 @@ Which widgets show, and in what order, is configuration per city, so it can chan
 - [x] Postgres + PostGIS (local via Docker), Drizzle schema, migrations
 - [ ] Hosted Postgres on a free tier (Neon Free; decision 7) and a hosted preview on Cloudflare (decision 6)
 - [x] Auckland seeded from OpenStreetMap (~5,700 places, 360 suburbs)
-- [ ] Seed Wellington and Christchurch
+- [x] Seed Wellington and Christchurch
 - [ ] Decide on data sources and sign up for API keys (see DATA_SOURCES.md)
 - [ ] Domain name and branding check (trademark search for the final name)
 - [ ] Make the repo private before monetisation work starts (decision 2, agreed)

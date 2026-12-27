@@ -73,14 +73,14 @@ const titleCase = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.
 
 /* ---------------------------- Category maps ---------------------------- */
 
-const VENUE_TYPES: Record<string, string> = {
+const VENUE_TYPES = {
   restaurant: "Restaurant",
   cafe: "Cafe",
   fast_food: "Takeaway",
   food_court: "Food court",
   ice_cream: "Ice cream & gelato",
   bakery: "Bakery",
-};
+} as const;
 
 /** OSM cuisine values that are cuisines (nationality/style). Others may be dishes. */
 const CUISINES: Record<string, string> = {
@@ -238,6 +238,37 @@ function cuisineRef(value: string): CategoryRef {
   return { slug: slugify(name), name, kind: "cuisine" };
 }
 
+export type VenueType = keyof typeof VENUE_TYPES;
+
+/**
+ * Categories and dishes for a venue type and its cuisine values (OSM `cuisine` values such as
+ * "japanese" or "pizza"). Shared with the Foursquare import, which passes `onlyKnown` so labels
+ * we have no mapping for are dropped instead of becoming new cuisines.
+ */
+export function foodCategories(
+  venue: VenueType,
+  values: string[],
+  { onlyKnown = false }: { onlyKnown?: boolean } = {},
+): { categories: Map<string, CategoryRef>; dishes: Map<string, DishRef> } {
+  const categories = new Map<string, CategoryRef>();
+  const dishes = new Map<string, DishRef>();
+  const addCat = (ref: CategoryRef) => categories.set(`${ref.kind}:${ref.slug}`, ref);
+
+  addCat({ slug: slugify(VENUE_TYPES[venue]), name: VENUE_TYPES[venue], kind: "venue_type" });
+  const all = venue === "ice_cream" ? [...values, "ice_cream"] : values;
+  for (const v of all) {
+    if (IGNORED.has(v)) continue;
+    if (DISHES[v]) {
+      const name = DISHES[v];
+      dishes.set(slugify(name), { slug: slugify(name), name });
+      if (DISH_IMPLIES_CUISINE[v]) addCat(cuisineRef(DISH_IMPLIES_CUISINE[v]));
+    } else if (onlyKnown ? v in CUISINES : /^[a-z_]{3,30}$/.test(v)) {
+      addCat(cuisineRef(v));
+    }
+  }
+  return { categories, dishes };
+}
+
 /* ------------------------------ Normalise ------------------------------ */
 
 function coords(el: OsmElement): { lon: number; lat: number } | null {
@@ -255,7 +286,11 @@ function parseStartDate(v: string | undefined): string | null {
 
 function buildAddress(t: Record<string, string>): string | null {
   const street = [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ");
-  const parts = [t["addr:unit"] ? `${t["addr:unit"]}/${street}` : street, t["addr:suburb"], t["addr:city"]].filter(Boolean);
+  const parts = [
+    t["addr:unit"] ? `${t["addr:unit"]}/${street}` : street,
+    t["addr:suburb"],
+    t["addr:city"],
+  ].filter(Boolean);
   return parts.length ? parts.join(", ") : null;
 }
 
@@ -269,35 +304,21 @@ export function normalisePlace(el: OsmElement): NormalisedPlace | null {
   const c = coords(el);
   if (!t || !c || !isFoodPlace(t)) return null;
 
-  const venue = t.shop === "bakery" ? "bakery" : t.amenity;
-  const categories = new Map<string, CategoryRef>();
-  const dishes = new Map<string, DishRef>();
-  const addCat = (ref: CategoryRef) => categories.set(`${ref.kind}:${ref.slug}`, ref);
-
-  addCat({ slug: slugify(VENUE_TYPES[venue]), name: VENUE_TYPES[venue], kind: "venue_type" });
-
+  const venue = t.shop === "bakery" ? "bakery" : (t.amenity as VenueType);
   const values = (t.cuisine ?? "")
     .split(/[;,]/)
     .map((v) => v.trim().toLowerCase().replace(/\s+/g, "_"))
     .filter(Boolean);
-  if (venue === "ice_cream") values.push("ice_cream");
-
-  for (const v of values) {
-    if (IGNORED.has(v)) continue;
-    if (DISHES[v]) {
-      const name = DISHES[v];
-      dishes.set(slugify(name), { slug: slugify(name), name });
-      if (DISH_IMPLIES_CUISINE[v]) addCat(cuisineRef(DISH_IMPLIES_CUISINE[v]));
-    } else if (/^[a-z_]{3,30}$/.test(v)) {
-      addCat(cuisineRef(v));
-    }
-  }
+  const { categories, dishes } = foodCategories(venue, values);
+  const addCat = (ref: CategoryRef) => categories.set(`${ref.kind}:${ref.slug}`, ref);
 
   const diet = (k: string) => t[`diet:${k}`] === "yes" || t[`diet:${k}`] === "only";
   if (diet("vegan")) addCat({ slug: "vegan-friendly", name: "Vegan-friendly", kind: "feature" });
-  if (diet("vegetarian")) addCat({ slug: "vegetarian-friendly", name: "Vegetarian-friendly", kind: "feature" });
+  if (diet("vegetarian"))
+    addCat({ slug: "vegetarian-friendly", name: "Vegetarian-friendly", kind: "feature" });
   if (diet("halal")) addCat({ slug: "halal", name: "Halal", kind: "feature" });
-  if (diet("gluten_free")) addCat({ slug: "gluten-free-options", name: "Gluten-free options", kind: "feature" });
+  if (diet("gluten_free"))
+    addCat({ slug: "gluten-free-options", name: "Gluten-free options", kind: "feature" });
 
   const osmId = `${el.type}/${el.id}`;
   return {
@@ -322,7 +343,8 @@ const PLACE_RANK: Record<string, number> = { suburb: 4, quarter: 3, town: 2, vil
 
 export function normaliseSuburb(el: OsmElement): NormalisedSuburb | null {
   const t = el.tags;
-  if (el.type !== "node" || !t?.name || !(t.place in PLACE_RANK) || el.lat == null || el.lon == null) return null;
+  if (el.type !== "node" || !t?.name || !(t.place in PLACE_RANK) || el.lat == null || el.lon == null)
+    return null;
   return { slug: slugify(t.name), name: t.name.trim(), lon: el.lon, lat: el.lat, rank: PLACE_RANK[t.place] };
 }
 

@@ -1,7 +1,8 @@
 /**
  * Fetch food places and suburbs for a region from OpenStreetMap (Overpass API).
  *
- *   npm run osm:fetch            # Auckland (NZ-AUK) -> data/osm/auckland.json
+ *   npm run osm:fetch                  # Auckland -> data/osm/auckland.json
+ *   npm run osm:fetch -- wellington    # or christchurch; see src/lib/osm/regions.ts
  *
  * OSM data is © OpenStreetMap contributors, licensed under ODbL. We may store and
  * derive from it, with attribution. See docs/DATA_SOURCES.md.
@@ -9,7 +10,7 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { OSM_REGIONS, type OsmRegion } from "../src/lib/osm/regions";
+import { buildOverpassQuery, OSM_REGIONS, overpassAreaFilter } from "../src/lib/osm/regions";
 
 const ENDPOINTS = process.env.OVERPASS_URL
   ? [process.env.OVERPASS_URL]
@@ -47,27 +48,13 @@ async function overpass(query: string): Promise<Response> {
   throw new Error("All Overpass endpoints busy. Try again later, or set OVERPASS_URL to another instance.");
 }
 
-function buildQuery(r: OsmRegion) {
-  return `
-[out:json][timeout:180];
-area["ISO3166-2"="${r.iso}"]->.r;
-(
-  nwr["amenity"~"^(restaurant|cafe|fast_food|food_court|ice_cream)$"]["name"](area.r);
-  nwr["shop"~"^(bakery)$"]["name"](area.r);
-);
-out center tags;
-node["place"~"^(suburb|quarter|town|village)$"]["name"](area.r);
-out;
-`;
-}
-
 async function main() {
   const key = process.argv[2] ?? "auckland";
   const region = OSM_REGIONS[key];
   if (!region) throw new Error(`Unknown region "${key}". Known: ${Object.keys(OSM_REGIONS).join(", ")}`);
 
-  console.log(`Querying Overpass for ${region.name} (${region.iso})…`);
-  const res = await overpass(buildQuery(region));
+  console.log(`Querying Overpass for ${region.name} (${region.areas.map(overpassAreaFilter).join(" ")})…`);
+  const res = await overpass(buildOverpassQuery(region));
   const json = (await res.json()) as { elements: unknown[]; osm3s?: { timestamp_osm_base?: string } };
 
   const out = path.join("data", "osm", `${key}.json`);

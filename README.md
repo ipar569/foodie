@@ -34,6 +34,8 @@ npm install
 npm run db:migrate              # create tables (migrations in drizzle/)
 npm run osm:fetch               # download Auckland food places from OpenStreetMap -> data/osm/
 npm run db:seed                 # load them (~5,700 places, 360 suburbs); safe to re-run
+# optional: Wellington and Christchurch the same way
+#   npm run osm:fetch -- wellington && npm run db:seed -- wellington
 npm run dev                     # http://localhost:3000, try /nz/auckland/dish/ramen
 ```
 
@@ -47,7 +49,8 @@ After changing `src/db/schema.ts`, run `npm run db:generate` to create a new mig
 | `npm run test:e2e` | E2E tests (Playwright, `e2e/*.spec.ts`): rebuilds a throwaway `foodie_e2e` database from the fixture, builds the app and runs it on port 3200, then tests desktop and phone sizes, including an axe accessibility check per page. First time: `npx playwright install chromium` |
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm run build` | Production build |
-| `npm run osm:fetch` / `npm run db:seed` | Refresh place data from OpenStreetMap. A city's first seed is its baseline; places that appear in later seeds feed "New openings" |
+| `npm run osm:fetch` / `npm run db:seed` | Refresh place data from OpenStreetMap; add a city slug (`-- wellington`) for another city. A city's first seed is its baseline; places that appear in later seeds feed "New openings" |
+| `npm run fsq:import -- <city>` | Fill gaps from Foursquare OS Places after the OSM seed: `--sql` prints the DuckDB export query, then the import prints matched, added and skipped counts (docs/DATA_SOURCES.md) |
 | `npm run scores:compute` | Recompute `place_score` and `dish_score` from reviews and editorial picks; safe to re-run (docs/RANKING.md) |
 | `npm run lists:check` | Check the editorial lists in `content/lists/` against the database: fails if a pick is missing, closed or in another city |
 | `npm run db:studio` | Browse the DB |
@@ -67,7 +70,7 @@ src/lib/map/              map helpers (the map itself: src/components/PlaceMap.t
 src/lib/place/            place page text and schema.org structured data
 src/lib/queries/          cached DB queries for pages
 src/lib/search/           search and suggestions; GET /api/suggest serves the search box
-scripts/                  osm:fetch and db:seed
+scripts/                  osm:fetch, db:seed, fsq:import and other data jobs
 test/integration/         integration test setup, fixture data and a synthetic Auckland-sized city for performance tests
 test/reset-db.ts          recreates a throwaway test database (integration and E2E)
 e2e/                      Playwright E2E tests

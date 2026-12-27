@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { easterSunday, isPublicHoliday, MATARIKI, nzPublicHolidays } from "./holidays";
+import { COUNTRIES } from "@/config/regions";
+import { easterSunday, isPublicHoliday, MATARIKI, NZ_ANNIVERSARY, nzPublicHolidays } from "./holidays";
 
 const sorted = (s: Set<string>) => [...s].sort();
 
@@ -51,6 +52,24 @@ describe("nzPublicHolidays", () => {
     expect(h.has("2034-01-02")).toBe(true);
     expect(h.has("2034-01-03")).toBe(true);
     expect(h.has("2034-01-04")).toBe(false);
+  });
+
+  it("adds Wellington and Canterbury anniversary days (dates from Employment NZ)", () => {
+    const anniversary = (year: number, city: string) =>
+      [...nzPublicHolidays(year, city)].filter((d) => !nzPublicHolidays(year).has(d));
+    expect(anniversary(2025, "wellington")).toEqual(["2025-01-20"]);
+    expect(anniversary(2026, "wellington")).toEqual(["2026-01-19"]); // Thursday 22nd goes back
+    expect(anniversary(2027, "wellington")).toEqual(["2027-01-25"]); // Friday 22nd goes forward
+    expect(anniversary(2025, "christchurch")).toEqual(["2025-11-14"]);
+    expect(anniversary(2026, "christchurch")).toEqual(["2026-11-13"]);
+    expect(anniversary(2027, "christchurch")).toEqual(["2027-11-12"]);
+  });
+
+  it("has an anniversary day for every live New Zealand city", () => {
+    const nz = COUNTRIES.find((c) => c.code === "nz")!;
+    for (const city of nz.cities.filter((c) => c.live)) {
+      expect(NZ_ANNIVERSARY[city.slug], `${city.slug} anniversary day`).toBeDefined();
+    }
   });
 
   it("only adds an anniversary day for cities that have one configured", () => {

@@ -18,6 +18,7 @@
     "db:studio": "drizzle-kit studio",
     "osm:fetch": "tsx scripts/fetch-osm.ts",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "fsq:import": "tsx --env-file-if-exists=.env.local scripts/import-fsq.ts",
     "scores:compute": "tsx --env-file-if-exists=.env.local scripts/compute-scores.ts",
     "lists:check": "tsx --env-file-if-exists=.env.local scripts/check-lists.ts"
   },

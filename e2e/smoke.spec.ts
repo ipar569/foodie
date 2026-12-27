@@ -23,4 +23,7 @@ test("every page has the header search box and the footer attribution", async ({
   await expect(
     page.getByRole("contentinfo").getByRole("link", { name: "OpenStreetMap contributors" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "Foursquare OS Places" }),
+  ).toBeVisible();
 });

@@ -18,13 +18,13 @@ PLAN.md, M3 is Phase 2, M4 is Phase 3.
 - An item is done when its "Done when" holds, it has tests (unit for logic, integration for queries, E2E for
   user journeys), docs are updated, and it is merged to `main`.
 
-## Where we are (2026-12-26)
+## Where we are (2026-12-27)
 
 | Area | State |
 |---|---|
 | Repo and workflow | Next.js 16 app; CI (lint, typecheck, unit and integration tests, build, then Playwright E2E), gitleaks, Dependabot, protected `main` |
 | Data | Postgres + PostGIS in Docker; Drizzle schema for places, areas, dishes, reviews, lists, scores, engagement |
-| Catalogue | Auckland from OpenStreetMap: 5,678 places, 360 suburbs |
+| Catalogue | From OpenStreetMap (M1-14): Auckland 5,678 places in 360 suburbs, Wellington (the four city councils) 1,117 in 162, Christchurch 1,222 in 107; all three live. Foursquare OS Places gap-fill (M1-15): `npm run fsq:import -- <city>` matches an export against OSM by name, distance, phone and website, adds the rest with `external_ref` source `foursquare`, licence Apache-2.0, and prints a report; not yet run on real data (needs the owner's Places Portal token) |
 | Pages | Placeholder home page; `/nz`; `/nz/auckland` and its suburb, cuisine and dish pages as paths (M1-11: `/nz/auckland/ponsonby`, `/nz/auckland/cuisine/japanese`, `/nz/auckland/dish/ramen`), each with its own title and description, facet chips linking between them, and ad slots. The old `?cuisine=` / `?dish=` URLs 308 to the new ones (`src/proxy.ts`). A suburb, cuisine or dish with no open places is `noindex` |
 | Layout | Site header (logo, search box, Cities link) and footer (browse links, OSM attribution) on every page, a skip link, root 404 and error pages (M1-08). Colour tokens and type scale in `src/app/globals.css` and [design.md](design.md); text colours meet WCAG AA. An unknown country, a city that isn't live, or a path no route matches gets a real 404 from `src/proxy.ts`, which uses only static config. An unknown suburb, cuisine or dish needs the database, so its page sends the 404 page with `noindex` but a 200 status, for the same streaming reason as the place page |
 | E2E | Playwright (M1-03) on a production build with the integration fixture (`foodie_e2e`): the home → city → place smoke test, the browse pages, 308s, 404s, sitemap, robots.txt and link-preview images (M1-11, M1-19), plus an axe WCAG A/AA check on the home, country, city, suburb, cuisine, dish, place and 404 pages, at desktop and phone sizes. Runs as the `e2e` CI job after `build-test`; traces uploaded on failure |
