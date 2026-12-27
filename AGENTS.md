@@ -40,8 +40,9 @@ cp .env.example .env.local  # then fill in values; never commit secrets
 npm ci                      # install
 docker compose up -d        # local Postgres + PostGIS
 npm run db:migrate          # apply migrations
-npm run osm:fetch           # fetch OpenStreetMap data (cached in data/)
-npm run db:seed             # load it into the database
+npm run osm:fetch           # fetch OpenStreetMap data (cached in data/); add -- wellington for another city
+npm run db:seed             # load it into the database (same city argument)
+npm run fsq:import -- <city> # fill gaps from a Foursquare OS Places export (--sql prints the export query)
 npm run scores:compute      # recompute place and dish scores (re-runnable)
 npm run lists:check         # check content/lists picks exist in the database
 npm run dev                 # run the app

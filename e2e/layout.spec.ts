@@ -37,7 +37,7 @@ test("an unknown country gets a real 404 with the not-found page inside the site
 });
 
 test("a city that isn't live yet returns a 404 status", async ({ page }) => {
-  const response = await page.goto("/nz/wellington");
+  const response = await page.goto("/nz/hamilton");
   expect(response?.status()).toBe(404);
 });
 

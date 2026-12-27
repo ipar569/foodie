@@ -12,13 +12,14 @@ import { listNewOpenings, NEW_OPENING_DAYS } from "./openings";
 // cities other tests use are untouched. Removed again after the tests.
 const region: OsmRegion = {
   name: "Seedville",
-  iso: "NZ-XXX",
+  areas: [{ iso: "NZ-XXX" }],
   country: "nz",
   regionSlug: "seedville",
   regionName: "Seedville",
   citySlug: "seedville",
   cityName: "Seedville",
   centre: { lon: 175.5, lat: -37.5 },
+  bbox: [175.4, -37.6, 175.6, -37.4],
 };
 const nz = getCountry("nz")!;
 

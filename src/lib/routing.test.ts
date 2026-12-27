@@ -37,8 +37,8 @@ describe("routeDecision", () => {
     expect(decide("/no-such-page")).toEqual({ notFound: true });
     expect(decide("/xx/auckland")).toEqual({ notFound: true });
     expect(decide("/nz/nowhere")).toEqual({ notFound: true });
-    expect(decide("/nz/wellington")).toEqual({ notFound: true });
-    expect(decide("/nz/wellington/te-aro")).toEqual({ notFound: true });
+    expect(decide("/nz/hamilton")).toEqual({ notFound: true });
+    expect(decide("/nz/hamilton/frankton")).toEqual({ notFound: true });
     expect(decide("/nz/auckland/cuisine")).toEqual({ notFound: true });
     expect(decide("/nz/auckland/dish")).toEqual({ notFound: true });
     expect(decide("/nz/auckland/ponsonby/extra")).toEqual({ notFound: true });

@@ -35,8 +35,8 @@ describe("GET /api/suggest", () => {
   });
 
   it("refuses a city that is not live", async () => {
-    // Wellington has places in the fixture but is not live in src/config/regions.ts yet.
-    expect((await get("country=nz&city=wellington&q=koura")).status).toBe(404);
+    // Hamilton is in src/config/regions.ts but not live.
+    expect((await get("country=nz&city=hamilton&q=koura")).status).toBe(404);
     expect((await get("country=xx&city=auckland&q=ramen")).status).toBe(404);
   });
 });

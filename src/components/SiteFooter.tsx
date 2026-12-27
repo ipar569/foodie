@@ -44,7 +44,15 @@ export function SiteFooter() {
           >
             OpenStreetMap contributors
           </a>
-          , available under the Open Database Licence.
+          , available under the Open Database Licence. Some places from{" "}
+          <a
+            href="https://docs.foursquare.com/data-products/docs/access-fsq-os-places"
+            className="underline hover:text-brand"
+            rel="noopener"
+          >
+            Foursquare OS Places
+          </a>
+          , under the Apache License 2.0.
         </p>
       </div>
     </footer>

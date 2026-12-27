@@ -87,6 +87,20 @@ Ours will be too:
   Every place keeps an `external_ref` (`source = osm`, `licence = ODbL-1.0`), and pages credit OSM.
   Opening hours from OSM are stored in `place.hours` with `source` and `licence` too, and owner-supplied
   hours replace them once a listing is claimed. On public holidays we show "check with the venue", never a guess.
+- ✅ **Wellington and Christchurch** come from OSM the same way (`npm run osm:fetch -- wellington`, then
+  `npm run db:seed -- wellington`). Wellington is the four city councils of the urban area (Wellington, Lower
+  Hutt, Upper Hutt, Porirua); Christchurch is Christchurch City, Banks Peninsula included. Areas are chosen by the
+  Wikidata id on their OSM boundary (`src/lib/osm/regions.ts`).
+- **Foursquare OS Places gap-fill** (decision 4, `npm run fsq:import -- <city>`): sign in at the Places Portal,
+  generate a token, run the portal's DuckDB snippet, then the query `--sql` prints, which writes
+  `data/fsq/<city>.jsonl`. The import skips places Foursquare marks closed or flags (closed, doesn't exist,
+  duplicate, private, inappropriate), places not refreshed in the last year (Foursquare's own guidance;
+  `--max-age-days` changes it), drinks-only venues, and places more than 6 km from any of the city's suburbs.
+  A place we have from OSM only gets a link (`external_ref`, `source = foursquare`, `licence = Apache-2.0`); OSM
+  stays the source of its details. Anything else is added. Nothing is deleted: a place we added that OSM later
+  lists too is reported as a possible duplicate to sort out by hand. The footer credits Foursquare. The category
+  mapping in `src/lib/fsq/normalise.ts` was written without the full taxonomy to hand, so check the report's
+  "kept as restaurants without a mapping" and "skipped as not food" lists on each city's first import.
 - **New openings**: OSM rarely has an opening date (`start_date`, ~0.3% of Auckland places), so `place.opened_on`
   is set when it does and `place.first_seen_at` records when a later catalogue refresh first found a place. A
   city's first import leaves `first_seen_at` empty (those places were already there), so the "New openings"

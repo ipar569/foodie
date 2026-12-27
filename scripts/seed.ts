@@ -3,6 +3,7 @@
  *
  *   npm run osm:fetch            # once, or to refresh
  *   npm run db:seed              # Auckland
+ *   npm run db:seed -- wellington    # or christchurch
  *
  * Idempotent: re-running updates existing rows (places are keyed by a stable id
  * derived from their OSM id, so URLs don't change between runs). The first run for a city

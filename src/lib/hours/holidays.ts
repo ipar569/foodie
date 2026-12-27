@@ -7,7 +7,9 @@
  *   don't work that weekend day ("Mondayisation"). Venues differ, so both days count.
  * - Good Friday and Easter Monday; King's Birthday, first Monday in June; Labour Day,
  *   fourth Monday in October; Matariki, a Friday set by law for each year (table below).
- * - Regional anniversary days, observed on a weekday (Auckland: the Monday nearest 29 January).
+ * - Regional anniversary days, observed on a weekday: Auckland, the Monday nearest 29 January;
+ *   Wellington, the Monday nearest 22 January; Canterbury (Christchurch), Show Day, "the second
+ *   Friday after the first Tuesday in November".
  */
 
 /** `YYYY-MM-DD` */
@@ -74,6 +76,13 @@ function nearestMonday(date: Date): Date {
   return back <= 3 ? addDays(date, -back) : addDays(date, 7 - back);
 }
 
+/** Canterbury Anniversary (Christchurch Show Day): the second Friday after the first Tuesday in November. */
+function christchurchShowDay(year: number): Date {
+  const first = utc(year, 11, 1);
+  const firstTuesday = addDays(first, (1 - weekday(first) + 7) % 7);
+  return addDays(firstTuesday, 10);
+}
+
 /** A single holiday and, if on a weekend, the Monday it may move to. */
 function single(date: Date): Date[] {
   const w = weekday(date);
@@ -98,8 +107,10 @@ function pair(first: Date): Date[] {
 }
 
 /** Regional anniversary days by city slug. Add each city as it goes live (M1-14). */
-const NZ_ANNIVERSARY: Record<string, (year: number) => Date> = {
+export const NZ_ANNIVERSARY: Record<string, (year: number) => Date> = {
   auckland: (year) => nearestMonday(utc(year, 1, 29)),
+  wellington: (year) => nearestMonday(utc(year, 1, 22)),
+  christchurch: christchurchShowDay,
 };
 
 export function nzPublicHolidays(year: number, city?: string): Set<IsoDate> {
