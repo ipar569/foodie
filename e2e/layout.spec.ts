@@ -11,6 +11,10 @@ const PAGES = [
   ["dish", "/nz/auckland/dish/ramen"],
   ["place", "/place/ramenya-ramenya"],
   ["search", "/search?q=ramen&country=nz&city=auckland"],
+  ["new openings", "/nz/auckland/new"],
+  ["lists", "/nz/auckland/lists"],
+  ["list", "/nz/auckland/lists/auckland-ramen"],
+  ["near", "/near"],
   ["404", "/no-such-page"],
 ] as const;
 

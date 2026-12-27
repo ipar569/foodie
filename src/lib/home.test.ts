@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_HOME_WIDGETS, HOME_WIDGETS, WIDGET_IDS } from "@/config/home";
-import { homeCity, homeHref, homeWidgets, liveCities, nearestCity } from "./home";
+import { homeCity, homeHref, homeWidgets, liveCities, nearestCity, rotatingPick } from "./home";
 
 const auckland = { country: "nz", city: "auckland", name: "Auckland" };
 
@@ -66,5 +66,32 @@ describe("homeWidgets", () => {
 describe("homeHref", () => {
   it("links to the home page for a city", () => {
     expect(homeHref({ country: "nz", city: "wellington" })).toBe("/?country=nz&city=wellington");
+  });
+});
+
+describe("rotatingPick", () => {
+  const dishes = ["ramen", "pizza", "dumplings"];
+
+  it("picks the same item all day and the next one the day after, wrapping round", () => {
+    const today = rotatingPick(dishes, "2026-12-27");
+    const i = dishes.indexOf(today!);
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(rotatingPick(dishes, "2026-12-27")).toBe(today);
+    expect(rotatingPick(dishes, "2026-12-28")).toBe(dishes[(i + 1) % 3]);
+    expect(rotatingPick(dishes, "2026-12-29")).toBe(dishes[(i + 2) % 3]);
+    expect(rotatingPick(dishes, "2026-12-30")).toBe(today);
+    // Across a year end.
+    expect(rotatingPick(dishes, "2027-01-01")).toBe(dishes[(i + 5) % 3]);
+  });
+
+  it("works for dates before 1970 and a single item", () => {
+    expect(dishes).toContain(rotatingPick(dishes, "1969-12-31"));
+    expect(rotatingPick(["ramen"], "2026-12-27")).toBe("ramen");
+  });
+
+  it("gives null for no items or a bad date", () => {
+    expect(rotatingPick([], "2026-12-27")).toBeNull();
+    expect(rotatingPick(dishes, "27/12/2026")).toBeNull();
+    expect(rotatingPick(dishes, "")).toBeNull();
   });
 });

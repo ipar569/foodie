@@ -341,11 +341,28 @@ export function normalisePlace(el: OsmElement): NormalisedPlace | null {
 
 const PLACE_RANK: Record<string, number> = { suburb: 4, quarter: 3, town: 2, village: 1 };
 
+/**
+ * Words that city URLs use at a suburb's depth (`/nz/auckland/new`, see src/lib/routing.ts).
+ * A suburb whose slug would be one gets "-suburb" added, so its page isn't hidden.
+ */
+export const RESERVED_SUBURB_SLUGS = new Set(["cuisine", "dish", "new", "lists"]);
+
+const suburbSlug = (name: string) => {
+  const slug = slugify(name);
+  return RESERVED_SUBURB_SLUGS.has(slug) ? `${slug}-suburb` : slug;
+};
+
 export function normaliseSuburb(el: OsmElement): NormalisedSuburb | null {
   const t = el.tags;
   if (el.type !== "node" || !t?.name || !(t.place in PLACE_RANK) || el.lat == null || el.lon == null)
     return null;
-  return { slug: slugify(t.name), name: t.name.trim(), lon: el.lon, lat: el.lat, rank: PLACE_RANK[t.place] };
+  return {
+    slug: suburbSlug(t.name),
+    name: t.name.trim(),
+    lon: el.lon,
+    lat: el.lat,
+    rank: PLACE_RANK[t.place],
+  };
 }
 
 export function normaliseAll(elements: OsmElement[]) {

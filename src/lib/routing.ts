@@ -4,6 +4,8 @@
  */
 import { getCity, getCountry } from "@/config/regions";
 import { cuisineHref, dishHref } from "@/lib/links";
+import { listsForCity } from "@/lib/editorial";
+import { EDITORIAL_LISTS } from "@/lib/editorial/lists";
 import { cleanSlug } from "@/lib/slug";
 
 /**
@@ -13,6 +15,7 @@ import { cleanSlug } from "@/lib/slug";
 export const RESERVED_TOP_LEVEL = new Set([
   "_next",
   "api",
+  "near",
   "place",
   "search",
   "sitemaps",
@@ -33,6 +36,11 @@ export const RESERVED_TOP_LEVEL = new Set([
 export const NOT_FOUND_PATH = "/_/_/_/_/_/not-found";
 
 const FILTER_SEGMENTS = new Set(["cuisine", "dish"]);
+/**
+ * City pages at the suburb's depth: `/nz/auckland/new`, `/nz/auckland/lists`. They win over a
+ * suburb with the same slug, so the OSM import never gives a suburb one of these (src/lib/osm).
+ */
+export const CITY_SECTIONS = new Set(["new", "lists"]);
 
 export type RouteDecision = { redirect: string } | { notFound: true } | null;
 
@@ -63,9 +71,15 @@ export function routeDecision(pathname: string, search: URLSearchParams): RouteD
     const page = search.get("page");
     return { redirect: page && /^[1-9]\d{0,5}$/.test(page) && page !== "1" ? `${to}?page=${page}` : to };
   }
-  // /<country>/<city>/<suburb>
+  // /<country>/<city>/<suburb>, /<country>/<city>/new, /<country>/<city>/lists
   if (segs.length === 3) return FILTER_SEGMENTS.has(segs[2]) ? { notFound: true } : null;
   // /<country>/<city>/cuisine/<slug>, /<country>/<city>/dish/<slug>
   if (segs.length === 4 && FILTER_SEGMENTS.has(segs[2])) return null;
+  // /<country>/<city>/lists/<slug>: the lists are bundled, so an unknown one is known here.
+  if (segs.length === 4 && segs[2] === "lists") {
+    const slug = cleanSlug(segs[3]);
+    const known = slug && listsForCity(EDITORIAL_LISTS, ref.country, ref.city).some((l) => l.slug === slug);
+    return known ? null : { notFound: true };
+  }
   return { notFound: true };
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "@/db";
 import type { EditorialList } from "@/lib/editorial";
 import { checkListsAgainstDb } from "@/lib/editorial/check";
-import { getEditorialLists, resolveEditorialLists } from "./editorial";
+import { getEditorialList, getEditorialLists, resolveEditorialLists } from "./editorial";
 
 // Data: test/integration/fixture.ts. Fixture short ids aren't derived from a source, which
 // only the file check (parseList) cares about, so these lists are built directly.
@@ -105,5 +105,13 @@ describe("checkListsAgainstDb", () => {
   it("passes a list whose picks are all fine", async () => {
     const { errors, warnings } = await checkListsAgainstDb(db(), [lists[2]]);
     expect({ errors, warnings }).toEqual({ errors: [], warnings: [] });
+  });
+});
+
+describe("getEditorialList", () => {
+  it("is null for a list the city doesn't have, or whose places are all missing", async () => {
+    // The bundled lists name real places, which the fixture doesn't have.
+    expect(await getEditorialList("nz", "auckland", "auckland-ramen")).toBeNull();
+    expect(await getEditorialList("nz", "auckland", "no-such-list")).toBeNull();
   });
 });

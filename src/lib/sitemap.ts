@@ -1,10 +1,11 @@
 /**
  * Sitemap XML (sitemaps.org). `/sitemap.xml` is an index of chunk files under `/sitemaps/`:
- * `pages.xml` (home, countries, cities, suburbs, cuisines, dishes) and `places-<n>.xml`.
- * `/search` is never listed.
+ * `pages.xml` (home, countries, cities, new openings, editorial lists, suburbs, cuisines, dishes)
+ * and `places-<n>.xml`. `/search` and `/near` are never listed.
  */
 import { COUNTRIES } from "@/config/regions";
-import { absoluteUrl, cityHref, cuisineHref, dishHref, suburbHref } from "@/lib/links";
+import type { EditorialList } from "@/lib/editorial";
+import { absoluteUrl, cityHref, cuisineHref, dishHref, listHref, listsHref, suburbHref } from "@/lib/links";
 
 /** Well under the protocol's 50,000 URLs and 50 MB per file. */
 export const PLACES_PER_SITEMAP = 10_000;
@@ -70,6 +71,19 @@ export function staticPagePaths(): string[] {
       ...c.cities.filter((x) => x.live).map((x) => cityHref({ country: c.code, city: x.slug })),
     ]),
   ];
+}
+
+/** Each live city's list page and the pages of its editorial lists (bundled, so no database needed). */
+export function editorialPagePaths(lists: EditorialList[]): string[] {
+  return COUNTRIES.flatMap((c) =>
+    c.cities
+      .filter((x) => x.live)
+      .flatMap((x) => {
+        const ref = { country: c.code, city: x.slug };
+        const mine = lists.filter((l) => l.country === c.code && l.city === x.slug);
+        return mine.length ? [listsHref(ref), ...mine.map((l) => listHref(ref, l.slug))] : [];
+      }),
+  );
 }
 
 export function browseEntryPath(e: BrowseEntry): string {

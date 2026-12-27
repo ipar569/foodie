@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   PLACES_PER_SITEMAP,
   browseEntryPath,
+  editorialPagePaths,
   parseSitemapFile,
   sitemapFiles,
   sitemapIndexXml,
@@ -52,6 +53,21 @@ describe("page paths", () => {
     );
     expect(paths).not.toContain("/nz/hamilton");
     expect(paths.some((p) => p.startsWith("/search"))).toBe(false);
+  });
+
+  it("lists each live city's editorial list pages, and none for other cities", () => {
+    const list = (slug: string, city: string) => ({
+      slug,
+      title: "T",
+      country: "nz",
+      city,
+      blurb: "B",
+      places: [],
+    });
+    expect(
+      editorialPagePaths([list("ramen", "auckland"), list("cafes", "auckland"), list("x", "hamilton")]),
+    ).toEqual(["/nz/auckland/lists", "/nz/auckland/lists/ramen", "/nz/auckland/lists/cafes"]);
+    expect(editorialPagePaths([])).toEqual([]);
   });
 
   it("maps suburbs, cuisines and dishes to their pages", () => {

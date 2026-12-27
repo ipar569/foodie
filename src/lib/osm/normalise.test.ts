@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normaliseAll, normalisePlace, shortIdFor, slugify } from "./normalise";
+import { normaliseAll, normalisePlace, normaliseSuburb, shortIdFor, slugify } from "./normalise";
 
 describe("slugify", () => {
   it("strips macrons and punctuation", () => {
@@ -66,5 +66,21 @@ describe("normaliseAll", () => {
     ]);
     expect(suburbs).toHaveLength(1);
     expect(suburbs[0]).toMatchObject({ lat: 2, rank: 4 });
+  });
+});
+
+describe("normaliseSuburb", () => {
+  const suburb = (name: string) =>
+    normaliseSuburb({ type: "node", id: 1, lat: -36.85, lon: 174.76, tags: { place: "suburb", name } });
+
+  it("slugs the name", () => {
+    expect(suburb("Mt Eden")).toMatchObject({ slug: "mt-eden", name: "Mt Eden" });
+  });
+
+  it("keeps words the city URLs use out of suburb slugs", () => {
+    expect(suburb("New")?.slug).toBe("new-suburb");
+    expect(suburb("Lists")?.slug).toBe("lists-suburb");
+    expect(suburb("Dish")?.slug).toBe("dish-suburb");
+    expect(suburb("New Lynn")?.slug).toBe("new-lynn");
   });
 });

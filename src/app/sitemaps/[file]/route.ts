@@ -1,7 +1,9 @@
+import { EDITORIAL_LISTS } from "@/lib/editorial/lists";
 import { hasDatabase } from "@/lib/queries/city";
 import { listBrowseEntries, listSitemapPlaces } from "@/lib/queries/sitemap";
 import {
   browseEntryPath,
+  editorialPagePaths,
   parseSitemapFile,
   staticPagePaths,
   urlsetXml,
@@ -16,7 +18,9 @@ export async function GET(_request: Request, { params }: RouteContext<"/sitemaps
   let urls: SitemapUrl[];
   if (file.kind === "pages") {
     const browse = hasDatabase() ? await listBrowseEntries() : [];
-    urls = [...staticPagePaths(), ...browse.map(browseEntryPath)].map((path) => ({ path }));
+    urls = [...staticPagePaths(), ...editorialPagePaths(EDITORIAL_LISTS), ...browse.map(browseEntryPath)].map(
+      (path) => ({ path }),
+    );
   } else {
     urls = hasDatabase() ? await listSitemapPlaces(file.chunk) : [];
     if (urls.length === 0) return notFound();

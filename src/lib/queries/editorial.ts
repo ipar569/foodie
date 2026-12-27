@@ -67,3 +67,12 @@ export async function resolveEditorialLists(
     }))
     .filter((l) => l.places.length > 0);
 }
+
+/** One of the city's editorial lists, or null when it has none by that slug (or none of its places are left). */
+export async function getEditorialList(
+  country: string,
+  city: string,
+  slug: string,
+): Promise<EditorialListView | null> {
+  return (await getEditorialLists(country, city)).find((l) => l.slug === slug) ?? null;
+}

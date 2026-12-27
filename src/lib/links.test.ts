@@ -4,6 +4,9 @@ import {
   cityHref,
   cuisineHref,
   dishHref,
+  listHref,
+  listsHref,
+  newOpeningsHref,
   parsePlaceParam,
   placeHref,
   searchHref,
@@ -18,6 +21,12 @@ describe("links", () => {
     expect(dishHref(auckland, "ramen")).toBe("/nz/auckland/dish/ramen");
     expect(cuisineHref(auckland, "japanese")).toBe("/nz/auckland/cuisine/japanese");
     expect(suburbHref(auckland, "mt-eden")).toBe("/nz/auckland/mt-eden");
+  });
+
+  it("builds a city's new openings and editorial list links", () => {
+    expect(newOpeningsHref(auckland)).toBe("/nz/auckland/new");
+    expect(listsHref(auckland)).toBe("/nz/auckland/lists");
+    expect(listHref(auckland, "auckland-ramen")).toBe("/nz/auckland/lists/auckland-ramen");
   });
 
   it("builds place links from slug and short id, or the id alone", () => {

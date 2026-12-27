@@ -31,6 +31,9 @@ Every choice starts on a free tier and is swapped for a paid one only under the 
 /nz/auckland/ponsonby               → suburb
 /nz/auckland/cuisine/japanese       → cuisine in city
 /nz/auckland/dish/ramen             → best ramen in Auckland (dish ranking)
+/nz/auckland/new                    → new openings in the city
+/nz/auckland/lists                  → the city's editorial lists; /nz/auckland/lists/<slug> → one list
+/near                               → places near the visitor (asks the browser; not indexed)
 /place/<slug>-<shortid>             → place page (canonical, location-independent)
 /list/<shortid>                     → shared user list
 /u/<handle>                         → user profile
@@ -41,7 +44,15 @@ Every choice starts on a free tier and is swapped for a paid one only under the 
 - The search box renders first; widgets stream in after it, so search is usable before they load.
 - Widgets are server components reading precomputed tables (scores, trending) that the scheduled jobs fill,
   cached per city for an hour.
-- Widget list and order per city live in configuration, not code (`src/config/home.ts`).
+- Widget list and order per city live in configuration, not code (`src/config/home.ts`). Each widget's
+  "See all" leads to a full page: the city page (top places), the dish page (best of a dish, which rotates
+  daily among the city's most common dishes), `/nz/auckland/new`, `/nz/auckland/lists/<slug>` and `/near`.
+- "Near you" is the one widget that runs in the browser: it asks for the position only when the visitor
+  presses its button (or straight away if they have already allowed the site), sends it in a POST body to
+  `/api/nearby` (never in a URL), and the server rounds it to about 100 m before querying. Nothing is stored;
+  answers are cached per rounded spot for an hour.
+- City pages at a suburb's depth (`new`, `lists`) win over suburbs, so the OSM import never gives a suburb
+  one of those slugs (`RESERVED_SUBURB_SLUGS`).
 - Suggestions come from a route handler over the full-text and trigram indexes (target under 150 ms).
   Pages and route handlers search only through `src/lib/search` (`suggest`, `search`). It matches on
   `search_norm(name)` (lower case, accents and macrons removed), so "Mangere" finds Māngere, tolerates typos

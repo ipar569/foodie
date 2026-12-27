@@ -61,3 +61,18 @@ export function homeWidgets(
   const known = new Set<string>(WIDGET_IDS);
   return [...new Set(ids)].filter((id): id is WidgetId => known.has(id));
 }
+
+/** "Best of a dish" rotates among this many of the city's most common dishes. */
+export const ROTATING_DISHES = 6;
+
+/**
+ * The item for a local date (`YYYY-MM-DD`): a different one each day, in turn, the same for
+ * everyone that day. Null for an empty list or a bad date.
+ */
+export function rotatingPick<T>(items: readonly T[], date: string): T | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!items.length || !m) return null;
+  const day = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000;
+  if (!Number.isInteger(day)) return null;
+  return items[((day % items.length) + items.length) % items.length];
+}
