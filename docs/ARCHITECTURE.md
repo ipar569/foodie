@@ -41,12 +41,13 @@ Every choice starts on a free tier and is swapped for a paid one only under the 
 - The search box renders first; widgets stream in after it, so search is usable before they load.
 - Widgets are server components reading precomputed tables (scores, trending) that the scheduled jobs fill,
   cached per city for an hour.
-- Widget list and order per city live in configuration, not code.
+- Widget list and order per city live in configuration, not code (`src/config/home.ts`).
 - Suggestions come from a route handler over the full-text and trigram indexes (target under 150 ms).
   Pages and route handlers search only through `src/lib/search` (`suggest`, `search`). It matches on
   `search_norm(name)` (lower case, accents and macrons removed), so "Mangere" finds Māngere, tolerates typos
   ("ramne" finds Ramen) and partial words, and finds places by a dish they serve or their cuisine.
-  Enter opens `/search` with filters (cuisine, dish, suburb, open now) and a map toggle.
+  Enter opens `/search` with filters (cuisine, dish, suburb, open now) and a map toggle. "Open now" is a SQL
+  condition on the stored weekly hours (`src/lib/search/open.ts`), so results still page in the database.
 - A place page's Google rating is fetched live by a route handler only when the visitor taps for it, and is
   never stored. A daily quota on the Places API keeps it inside Google's free allowance; past the cap the
   page shows a "View on Google Maps" link instead.

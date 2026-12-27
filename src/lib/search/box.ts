@@ -32,7 +32,12 @@ export function toGroups(s: Suggestions, city: CityRef): OptionGroup[] {
   const groups: Omit<Option, "index">[][] = [
     s.dishes.map((d) => ({ kind: "dish", label: d.name, detail: null, href: dishHref(city, d.slug) })),
     s.places.map((p) => ({ kind: "place", label: p.name, detail: p.suburb, href: placeHref(p) })),
-    s.cuisines.map((c) => ({ kind: "cuisine", label: c.name, detail: null, href: cuisineHref(city, c.slug) })),
+    s.cuisines.map((c) => ({
+      kind: "cuisine",
+      label: c.name,
+      detail: null,
+      href: cuisineHref(city, c.slug),
+    })),
     s.suburbs.map((a) => ({ kind: "suburb", label: a.name, detail: null, href: suburbHref(city, a.slug) })),
   ];
   let index = 0;

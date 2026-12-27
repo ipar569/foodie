@@ -14,13 +14,12 @@
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import type { PlaceRow } from "@/lib/queries/city";
-import { canSuggest, cleanQuery, hasWords, MAX_QUERY_WORDS } from "./query";
+import { openNowSql, type OpenAt } from "./open";
+import { canSuggest, cleanQuery, hasWords, MAX_QUERY_WORDS, MAX_SEARCH_PAGE } from "./query";
 
-export { canSuggest, cleanQuery, MAX_QUERY_LENGTH, MIN_SUGGEST_LENGTH } from "./query";
+export { canSuggest, cleanQuery, MAX_QUERY_LENGTH, MAX_SEARCH_PAGE, MIN_SUGGEST_LENGTH } from "./query";
 export const SUGGEST_LIMITS = { places: 5, dishes: 4, cuisines: 3, suburbs: 3 } as const;
 export const SEARCH_PAGE_SIZE = 20;
-/** Pages past this are served as this page, so a crafted URL can't ask for a huge offset. */
-export const MAX_SEARCH_PAGE = 500;
 
 export interface CityRef {
   country: string;
@@ -52,6 +51,8 @@ export interface SearchFilters extends CityRef {
   dish?: string;
   /** Area (suburb) slug within the city. */
   suburb?: string;
+  /** Only places open at this local time (see ./open.ts). */
+  openAt?: OpenAt;
   page?: number;
 }
 
@@ -212,7 +213,8 @@ export async function search(query: string, filters: SearchFilters): Promise<Sea
         select pc.place_id from place_category pc join cuisine_hit ch on ch.id = pc.category_id)`
     : sql`true`;
 
-  const { cuisine, dish, suburb } = filters;
+  const { cuisine, dish, suburb, openAt } = filters;
+  const open = openAt ? openNowSql(sql`p.hours`, openAt) : sql`true`;
   const [result] = await db().execute<{ total: number; rows: PlaceRow[] }>(sql`
     with ${textCtes}
     hit as (
@@ -228,6 +230,7 @@ export async function search(query: string, filters: SearchFilters): Promise<Sea
           where pd.place_id = p.id and d.slug = ${dish ?? null}))
         and (${suburb ?? null}::text is null or exists (
           select 1 from area a where a.id = p.area_id and a.slug = ${suburb ?? null}))
+        and ${open}
         and ${textMatch}
     ),
     page as (
@@ -245,6 +248,8 @@ export async function search(query: string, filters: SearchFilters): Promise<Sea
           'name', p.name,
           'suburb', a.name,
           'score', pg.score,
+          'lng', st_x(p.location),
+          'lat', st_y(p.location),
           'cuisines', coalesce((
             select array_agg(distinct c.name order by c.name) from place_category pc
             join category c on c.id = pc.category_id where pc.place_id = p.id and c.kind = 'cuisine'), '{}'),

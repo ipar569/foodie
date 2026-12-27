@@ -203,7 +203,7 @@ function FacetRow({
   );
 }
 
-function PlaceCard({ place: p }: { place: PlaceRow }) {
+export function PlaceCard({ place: p }: { place: PlaceRow }) {
   const meta = [p.suburb, ...(p.cuisines.length ? p.cuisines.slice(0, 3) : p.venueTypes)]
     .filter(Boolean)
     .join(" · ");

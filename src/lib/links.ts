@@ -48,6 +48,22 @@ export function parsePlaceParam(param: string): { slug: string; shortId: string 
   return { slug: i < 0 ? "" : value.slice(0, i), shortId };
 }
 
-/** Search results page, built in M1-06. */
-export const searchHref = (c: CityRef, q: string) =>
-  `/search?${new URLSearchParams({ q, country: c.country, city: c.city })}`;
+/** Filters on the search page; unset ones are left out of the URL. */
+export interface SearchLinkFilters {
+  cuisine?: string;
+  dish?: string;
+  suburb?: string;
+  openNow?: boolean;
+  page?: number;
+}
+
+/** Search results page: `/search?q=ramen&country=nz&city=auckland`, then any filters. */
+export function searchHref(c: CityRef, q: string, f: SearchLinkFilters = {}): string {
+  const params = new URLSearchParams({ q, country: c.country, city: c.city });
+  if (f.cuisine) params.set("cuisine", f.cuisine);
+  if (f.dish) params.set("dish", f.dish);
+  if (f.suburb) params.set("suburb", f.suburb);
+  if (f.openNow) params.set("open", "1");
+  if (f.page && f.page > 1) params.set("page", String(f.page));
+  return `/search?${params}`;
+}
