@@ -121,9 +121,9 @@ export async function BrowseResults({
           {page > 1 && total > 0 && (
             <>
               {" "}
-              <Link href={browsePath(ref, target)} className="text-brand hover:underline">
+              <PageLink city={target.kind === "city"} href={browsePath(ref, target)}>
                 Back to the first page
-              </Link>
+              </PageLink>
             </>
           )}
         </p>
@@ -145,9 +145,9 @@ export async function BrowseResults({
       {pages > 1 && page <= pages && (
         <nav className="mt-8 flex items-center justify-between text-sm" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={browsePath(ref, target, page - 1)} className="text-brand hover:underline">
+            <PageLink city={target.kind === "city"} href={browsePath(ref, target, page - 1)}>
               ← Previous
-            </Link>
+            </PageLink>
           ) : (
             <span />
           )}
@@ -155,9 +155,9 @@ export async function BrowseResults({
             Page {page} of {pages}
           </span>
           {page < pages ? (
-            <Link href={browsePath(ref, target, page + 1)} className="text-brand hover:underline">
+            <PageLink city={target.kind === "city"} href={browsePath(ref, target, page + 1)}>
               Next →
-            </Link>
+            </PageLink>
           ) : (
             <span />
           )}
@@ -200,6 +200,25 @@ function FacetRow({
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * A link to another page of the same list. A city's pages are prerendered from their own routes
+ * (the proxy rewrites `?page=`, src/lib/routing.ts), and the client router would reuse the page
+ * it has for a change of query string alone, so those get a full page load: it comes straight from
+ * the cache. Other lists read `?page` themselves, so a client-side Link works.
+ */
+function PageLink({ city, href, children }: { city: boolean; href: string; children: ReactNode }) {
+  const className = "text-brand hover:underline";
+  return city ? (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ) : (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
   );
 }
 
