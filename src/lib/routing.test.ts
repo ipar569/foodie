@@ -22,8 +22,34 @@ describe("routeDecision", () => {
 
   it("leaves the city page alone without a usable filter", () => {
     expect(decide("/nz/auckland")).toBeNull();
-    expect(decide("/nz/auckland?page=2")).toBeNull();
+    expect(decide("/nz/auckland?page=1")).toBeNull();
+    expect(decide("/nz/auckland?page=abc")).toBeNull();
     expect(decide("/nz/auckland?cuisine=Not%20A%20Slug")).toBeNull();
+  });
+
+  it("renders city pages after the first from their own route, so the first can be prerendered", () => {
+    expect(decide("/nz/auckland?page=2")).toEqual({ rewrite: "/nz/auckland/page/2" });
+    expect(decide("/nz/auckland?cuisine=Not%20A%20Slug&page=3")).toEqual({ rewrite: "/nz/auckland/page/3" });
+    // The proxy runs again on the rewritten path (OpenNext), so it must render.
+    expect(decide("/nz/auckland/page/2")).toBeNull();
+    expect(decide("/nz/auckland/page/1")).toEqual({ notFound: true });
+    expect(decide("/nz/auckland/page/abc")).toEqual({ notFound: true });
+    expect(decide("/nz/auckland/page/2/extra")).toEqual({ notFound: true });
+  });
+
+  it("renders the home page for a city from its own route, so each city's home can be prerendered", () => {
+    expect(decide("/?country=nz&city=wellington")).toEqual({ rewrite: "/home/nz/wellington" });
+    expect(decide("/?country=NZ&city=Christchurch")).toEqual({ rewrite: "/home/nz/christchurch" });
+    // Unknown or not live: the default city, as homeCity decides.
+    expect(decide("/?country=nz&city=atlantis")).toEqual({ rewrite: "/home/nz/auckland" });
+    // Without a city the home page renders as it is.
+    expect(decide("/?utm_source=x")).toBeNull();
+    // The proxy runs again on the rewritten path (OpenNext), so it must render.
+    expect(decide("/home/nz/wellington")).toBeNull();
+    expect(decide("/home/nz/hamilton")).toEqual({ notFound: true });
+    expect(decide("/home/NZ/wellington")).toEqual({ notFound: true });
+    expect(decide("/home/nz")).toEqual({ notFound: true });
+    expect(decide("/home")).toEqual({ notFound: true });
   });
 
   it("renders known pages", () => {

@@ -21,6 +21,7 @@
     "fsq:import": "tsx --env-file-if-exists=.env.local scripts/import-fsq.ts",
     "scores:compute": "tsx --env-file-if-exists=.env.local scripts/compute-scores.ts",
     "lists:check": "tsx --env-file-if-exists=.env.local scripts/check-lists.ts",
+    "postinstall": "tsx scripts/patch-opennext.ts",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare preview"
   },

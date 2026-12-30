@@ -4,7 +4,7 @@
  * box above works first. A widget with nothing to show renders nothing. Each has a full page
  * behind "See all".
  */
-import { io } from "next/cache";
+import { cacheLife } from "next/cache";
 import type { WidgetId } from "@/config/home";
 import { getCountry } from "@/config/regions";
 import { NearYou } from "@/components/NearYou";
@@ -49,14 +49,23 @@ async function TopPlaces({ city }: { city: HomeCity }) {
   );
 }
 
-/** One of the city's most common dishes, a different one each local day. */
-async function BestOfDish({ city }: { city: HomeCity }) {
-  const country = getCountry(city.country);
+/**
+ * One of the city's most common dishes, a different one each local day. Cached for an hour, so the
+ * home page can be prerendered whole (a cache hit is far cheaper on the Worker than rendering per
+ * request, docs/adr/0003-hosting.md); the new day's dish shows within about an hour of midnight.
+ */
+async function dishOfTheDay(countryCode: string, citySlug: string) {
+  "use cache";
+  cacheLife("hours");
+  const country = getCountry(countryCode);
   if (!country) return null;
-  await io();
   const { date } = localTime(new Date(), country.timezone);
-  const { dishes } = await getCityOverview(city.country, city.city);
-  const dish = rotatingPick(dishes.slice(0, ROTATING_DISHES), date);
+  const { dishes } = await getCityOverview(countryCode, citySlug);
+  return rotatingPick(dishes.slice(0, ROTATING_DISHES), date);
+}
+
+async function BestOfDish({ city }: { city: HomeCity }) {
+  const dish = await dishOfTheDay(city.country, city.city);
   if (!dish) return null;
   const { rows } = await listCityPlaces(city.country, city.city, { dish: dish.slug });
   if (rows.length === 0) return null;
