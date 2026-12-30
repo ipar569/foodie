@@ -5,12 +5,10 @@
  * visitor's position (only when they press it) and picks the nearest live city. The position
  * never leaves the browser.
  */
-import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { homeHref, liveCities, nearestCity, type HomeCity } from "@/lib/home";
 
 export function LocationChip({ city, onPick }: { city: HomeCity; onPick?: (c: HomeCity) => void }) {
-  const router = useRouter();
   const selectId = useId();
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -18,7 +16,10 @@ export function LocationChip({ city, onPick }: { city: HomeCity; onPick?: (c: Ho
   const key = (c: { country: string; city: string }) => `${c.country}/${c.city}`;
   const pick = (c: HomeCity) => {
     onPick?.(c);
-    router.push(homeHref(c));
+    // A full page load, not router.push: each city's home is prerendered from its own route
+    // (the proxy rewrites `/?city=`), and the client router would reuse the page it has for a
+    // change of query string alone. The page comes straight from the cache, so the load is quick.
+    window.location.assign(homeHref(c));
   };
 
   function nearMe() {
