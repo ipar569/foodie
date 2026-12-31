@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BrowseLayout, BrowseResults, ListSkeleton, NoDatabase } from "@/components/CityBrowse";
+import { RecordView } from "@/components/RecordView";
 import { getCity, getCountry } from "@/config/regions";
 import {
   browseDescription,
@@ -100,6 +101,7 @@ async function FilterContent({
 
   return (
     <>
+      {kind === "dish" && <RecordView event={{ type: "view", dish: target.slug, ...ref }} />}
       <Breadcrumbs
         crumbs={[
           { name: "Foodie", path: "/" },

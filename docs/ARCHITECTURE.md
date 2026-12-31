@@ -59,6 +59,13 @@ Every choice starts on a free tier and is swapped for a paid one only under the 
   ("ramne" finds Ramen) and partial words, and finds places by a dish they serve or their cuisine.
   Enter opens `/search` with filters (cuisine, dish, suburb, open now) and a map toggle. "Open now" is a SQL
   condition on the stored weekly hours (`src/lib/search/open.ts`), so results still page in the database.
+- Engagement events (M2-09) feed trending. Place and dish pages count a view, and the place page's Share button
+  counts a share. The browser keeps them in memory, counts each once per page load, and sends them in one
+  beacon to `/api/events` when the visitor leaves or switches away; the route stores the batch with one insert.
+  A row says what, which type and the hour, and nothing about who: no IP address, browser, session or user id.
+  The hour, not the exact time, so events from one visit can't be linked. Counting in the browser also covers
+  cached pages and leaves out crawlers that don't run scripts. The route is public and has no rate limit, so
+  treat the counts as gameable until trending adds its own checks (M4-01).
 - A place page's Google rating is fetched live by a route handler only when the visitor taps for it, and is
   never stored. A daily quota on the Places API keeps it inside Google's free allowance; past the cap the
   page shows a "View on Google Maps" link instead.
@@ -79,7 +86,7 @@ place ──────────────────┘ (area_id, PostGI
  ├── place_score (score, weight_total, review_count, editorial_rank, computed_at)
  └─< dish_score >─ dish (score, weight_total, review_count, computed_at)
 user ─< saved_list ─< saved_list_item >─ place
-engagement_event (place/dish, type, ts) → trending rollups
+engagement_event (place, or dish + city; type; hour) → trending rollups
 ```
 
 ## Ingestion pipeline (Phase 1)

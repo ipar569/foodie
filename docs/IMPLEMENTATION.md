@@ -34,7 +34,8 @@ PLAN.md, M3 is Phase 2, M4 is Phase 3.
 | Map | `src/components/PlaceMap.tsx` (M1-09): MapLibre with OpenFreeMap tiles (style URL in `src/config/map.ts`), markers for our own places only, tile attribution kept. Loads on "Show map", so first load and LCP are unchanged. On the city and place pages; the search page has a list/map toggle on the same map (M1-06) |
 | Place page | `/place/<slug>-<shortid>` (M1-10): name, address, phone, website, hours with "open now" (worked out in the browser), cuisines and dishes linking to the city lists, map, Foodie Score once reviews exist, and open places within 2 km. schema.org structured data from `src/lib/place` passes Google's Rich Results Test. One canonical URL: an old slug redirects. With Cache Components the response has started streaming by then, so that redirect is a meta refresh and an unknown place is a 200 with `noindex` (a proxy check could make them a 308 and a 404 later). City list items link here |
 | SEO | M1-19: every page sets title, description, canonical URL and link preview through `pageMetadata` in `src/lib/seo.ts`; visible breadcrumbs with schema.org `BreadcrumbList` on the country, city, browse and place pages; `/robots.txt` (disallows `/search`, `/near` and `/api/`); `/sitemap.xml` is an index of `/sitemaps/pages.xml` (home, countries, live cities, editorial lists, suburbs, cuisines and dishes with open places) and `/sitemaps/places-<n>.xml` (10,000 places each, closed places left out, which are `noindex`); OG images for the site and each place. Metadata streams into the body for browsers; Googlebot reads it there, so Lighthouse's "no meta description" on streamed pages is expected |
-| Hosting | None yet: runs locally only |
+| Engagement | M2-09: place and dish page views, and shares from the place page's Share button, recorded for trending (M4-01) without anything about the visitor. The browser batches them to `POST /api/events` (`src/lib/engagement`). Saves arrive with saved lists (M3-07) |
+| Hosting | Preview on Cloudflare Workers (M1-01): https://foodie.ipar569.workers.dev, deployed from `main`; hosting for launch is still open ([ADR 0003](adr/0003-hosting.md)) |
 
 ## Decisions each milestone needs
 
@@ -108,10 +109,11 @@ suburb, cuisine and dish pages. No accounts, no ads served, no Google data.
 | # | Item | Size | Done when | Depends on |
 |---|---|---|---|---|
 | M1-19 | **SEO basics**: metadata on every page, chunked `sitemap.xml`, `robots.txt`, OG images, breadcrumbs with structured data | M | Sitemap lists every place, suburb, cuisine and dish page; `/search` excluded | M1-10, M1-11 |
-| M1-20 | **Performance budget** in CI (Lighthouse CI on the PR preview) | S | PR fails if home or place page performance drops below 90 | M1-01 |
 
 **M1 exit:** three cities on the hosted preview; E2E covers search → place and city → suburb → dish;
-suggestions under 150 ms; Lighthouse ≥ 90 for performance and ≥ 95 for accessibility.
+suggestions under 150 ms; Lighthouse ≥ 95 for accessibility. The performance target (Lighthouse ≥ 90) moved to
+M2 with M1-20 on 2026-12-31: hosting for launch isn't settled, and it would change the scores. Performance
+hasn't been measured yet.
 
 **Known gap:** until reviews arrive in M3, rankings rest on editorial picks and data completeness, so "top
 places" is thin. Editorial lists carry the launch; this is the cold-start risk in PLAN.md.
@@ -131,6 +133,7 @@ Goal: live on our own domain, indexed by Google, ads approved, still within free
 | M2-07 | **Legal and trust pages**: privacy policy (Privacy Act 2020), terms, data sources and attribution (OSM, Foursquare, Google), contact and takedown | S | Owner has reviewed the wording; linked from the footer | decision 1 |
 | M2-08 | **Monitoring**: Sentry free for errors, UptimeRobot for uptime, budget alerts on every account with a card | S | A test error and a test outage both reach the owner | |
 | M2-09 | **Engagement events**: record views, saves and shares without personal data (no IP stored), batched writes | S | Events stored; nothing identifies a person. Starting now gives M4 trending months of history | |
+| M1-20 | **Performance budget** in CI (Lighthouse CI on the PR preview), moved from M1. Warn first; fail PRs once scores prove steady | S | PR fails if home or place page performance drops below 90 | M2-02 |
 
 **M2 exit:** the foundation's "before real customers" checklist passes (commercial-use tier, nothing that
 sleeps or expires, restore tested, budget and error alerts, custom domain); AdSense application submitted

@@ -310,14 +310,24 @@ export const dishScores = pgTable(
 
 export const engagementType = pgEnum("engagement_type", ["view", "save", "list_add", "share", "review"]);
 
+/**
+ * What visitors look at and share, for trending (M4-01). Written by src/lib/engagement/record.ts.
+ * Never add anything about the visitor (IP address, browser, session or user id).
+ */
 export const engagementEvents = pgTable(
   "engagement_event",
   {
     id: uuid("id").defaultRandom().primaryKey(),
     placeId: uuid("place_id").references(() => places.id, { onDelete: "cascade" }),
     dishId: uuid("dish_id").references(() => dishes.id),
+    /** The city whose dish page it was; null for a place, which knows its own city. */
+    cityId: uuid("city_id").references(() => cities.id),
     type: engagementType("type").notNull(),
+    /** Start of the hour, so events sent together can't be traced back to one visit. */
     occurredAt: timestamp("occurred_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [index("engagement_place_time").on(t.placeId, t.occurredAt)],
+  (t) => [
+    index("engagement_place_time").on(t.placeId, t.occurredAt),
+    index("engagement_dish_city_time").on(t.dishId, t.cityId, t.occurredAt),
+  ],
 );
