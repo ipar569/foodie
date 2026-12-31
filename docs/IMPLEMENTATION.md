@@ -40,7 +40,7 @@ PLAN.md, M3 is Phase 2, M4 is Phase 3.
 ## Decisions each milestone needs
 
 Work waits on these. The recommendation in DECISIONS.md is assumed unless the owner says otherwise.
-Decisions 3, 4, 6 and 7 were agreed on 2026-12-27, and 8 on 2026-12-24.
+Decisions 3, 4, 6 and 7 were agreed on 2026-12-27, 8 on 2026-12-24, and 5, 11 and 12 on 2027-01-01.
 
 | Decision | Needed for | Needed before |
 |---|---|---|
@@ -50,9 +50,9 @@ Decisions 3, 4, 6 and 7 were agreed on 2026-12-27, and 8 on 2026-12-24.
 | 10 Search | M1-04 search module | early M1 |
 | 1 Brand and domain | M2-02 custom domain, M2-07 legal pages | start of M2 |
 | 2 Repo private | M2-05 ads | before monetisation work (see the note below) |
-| 5 Google ratings | M2-04 rating on tap | start of M2 |
+| 5 Google ratings | M2-04 Google Maps link | start of M2 |
 | 11 Analytics | M2-06 | start of M2 |
-| 12 Ad network | M2-05 | start of M2 |
+| 12 Ad network | M2-05 | after launch |
 | 15 NZ company | M2-05 going live with ads | before any revenue |
 | 9 Accounts | M3-01 | start of M3 |
 | 13 Moderation | M3-05 | start of M3 |
@@ -120,24 +120,22 @@ places" is thin. Editorial lists carry the launch; this is the cold-start risk i
 
 ## M2: public launch
 
-Goal: live on our own domain, indexed by Google, ads approved, still within free tiers.
+Goal: live on our own domain, indexed by Google, still within free tiers.
 
 | # | Item | Size | Done when | Depends on |
 |---|---|---|---|---|
 | M2-01 | **Production database**: separate Neon branch or project for production; migrations from CI on merge; restore tested once | S | Restore from a backup tested and written down | M1-01 |
-| M2-02 | **Production deploy and domain**: deploy on merge to `main`; custom domain via Cloudflare DNS; one-click rollback written down | S | Site served on the domain over HTTPS; a rollback rehearsed | decision 1 |
+| M2-02 | **Production deploy and domain**: deploy on merge to `main`; custom domain via Cloudflare DNS; one-click rollback written down; no ad placeholders on the public site | S | Site served on the domain over HTTPS; a rollback rehearsed | decision 1 |
 | M2-03 | **Scheduled jobs** (GitHub Actions cron): weekly catalogue refresh, nightly score recompute, against production | S | Jobs run on schedule, alert on failure, and are safe to re-run | M1-15, M1-16 |
-| M2-04 | **Google rating on tap**: route handler calling Places API with a rating-only field mask; never stored; "From Google" box with attribution; daily quota set in Google Cloud and counted in the app; "View on Google Maps" link past the cap; `google_place_id` matching with the cheapest ID-only request. Confirm Google's terms first | M | No Places call without a tap; quota reached → link shown; budget alert set | decision 5 |
-| M2-05 | **Ads**: AdSense in `AdSlot` (one in-feed slot per list page, a desktop sidebar slot, nothing above the search box); `ads.txt`; a Google-certified consent message for EEA, UK and Swiss visitors (Google's free one) | M | Layout does not shift when ads load (CLS < 0.1); ads labelled | decisions 2, 12, 15 |
-| M2-06 | **Analytics and Search Console**: Cloudflare Web Analytics (or Umami), Search Console verified, sitemap submitted | S | Visits and indexed pages visible | decision 11 |
+| M2-04 | **"View on Google Maps" link** on each place page (decision 5): a plain link that needs no key or billing account; the live rating on tap waits until a Google billing account is acceptable | S | The link opens Google Maps at the place; no Google API is called | decision 5 |
+| M2-06 | **Analytics and Search Console**: Cloudflare Web Analytics, Search Console verified, sitemap submitted | S | Visits and indexed pages visible | decision 11 |
 | M2-07 | **Legal and trust pages**: privacy policy (Privacy Act 2020), terms, data sources and attribution (OSM, Foursquare, Google), contact and takedown | S | Owner has reviewed the wording; linked from the footer | decision 1 |
 | M2-08 | **Monitoring**: Sentry free for errors, UptimeRobot for uptime, budget alerts on every account with a card | S | A test error and a test outage both reach the owner | |
 | M2-09 | **Engagement events**: record views, saves and shares without personal data (no IP stored), batched writes | S | Events stored; nothing identifies a person. Starting now gives M4 trending months of history | |
 | M1-20 | **Performance budget** in CI (Lighthouse CI on the PR preview), moved from M1. Warn first; fail PRs once scores prove steady | S | PR fails if home or place page performance drops below 90 | M2-02 |
 
 **M2 exit:** the foundation's "before real customers" checklist passes (commercial-use tier, nothing that
-sleeps or expires, restore tested, budget and error alerts, custom domain); AdSense application submitted
-(approval can take weeks, so apply as soon as the site has content).
+sleeps or expires, restore tested, budget and error alerts, custom domain). The site launches without ads.
 
 ## M3: community
 
@@ -154,6 +152,7 @@ Goal: people can sign in, review places and dishes, and save and share lists; th
 | M3-07 | **Saved lists**: private, unlisted and public; share links `/list/<shortid>` with OG preview images | M | Shared link renders a preview in messaging apps | M3-01 |
 | M3-08 | **Widgets**: recently reviewed, category rankings | S | Both on the home page via config | M3-03 |
 | M3-09 | **Anti-gaming v1**: burst detection, clusters of new accounts on one place, owner and staff cannot review a claimed place | M | Weekly report of flagged places | M3-06 |
+| M2-05 | **Ads**, moved from M2 because the site launches without them (decision 12): apply once the domain has some traffic; AdSense in `AdSlot` (one in-feed slot per list page, a desktop sidebar slot, nothing above the search box); `ads.txt`; a Google-certified consent message for EEA, UK and Swiss visitors (Google's free one) | M | Layout does not shift when ads load (CLS < 0.1); ads labelled | decisions 2, 12, 15 |
 
 **M3 exit:** a review flows from sign-in to the place page and into the next score run; moderation and account
 deletion work end to end.
@@ -175,8 +174,9 @@ deletion work end to end.
 |---|---|
 | Start of M1 | Decide 10 (or accept the recommendation); create Neon and Cloudflare accounts and add their tokens as GitHub Actions secrets (M1-01) |
 | During M1 | Create a Foursquare Places Portal account for the OS Places access token (M1-15); write the first editorial lists |
-| Before M2 | Choose the brand and buy the domain (decision 1); trademark check; Google Cloud account with a budget alert; decide on GitHub Pro before making the repo private |
-| During M2 | Register the NZ company (decision 15) before revenue; apply for AdSense; review the legal pages |
+| Before M2 | Choose the brand and buy the domain (decision 1); trademark check |
+| During M2 | Review the legal pages |
+| Before ads (M2-05) | Register the NZ company (decision 15); decide on GitHub Pro before making the repo private; apply for AdSense (approval can take weeks) |
 | Before M3 | Decide 9 and 13; write the review content policy |
 
 See also: [PLAN.md](PLAN.md) · [DECISIONS.md](DECISIONS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·

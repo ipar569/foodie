@@ -77,15 +77,15 @@ Which widgets show, and in what order, is configuration per city, so it can chan
 ### Phase 1: Read-only MVP "Foodie NZ" (weeks 2–8)
 Goal: a fast, good-looking, SEO-indexable directory for **Auckland first**, then Wellington and Christchurch.
 - Search-first home page with the Phase 1 widgets (see Home page above)
-- Place pages: name, address, hours, price level, cuisine, photos (licensed), map, and a Google rating loaded on tap
-  with attribution, capped at Google's free monthly allowance
+- Place pages: name, address, hours, price level, cuisine, photos (licensed), map, and a "View on Google Maps"
+  link (no live rating for now, decision 5)
 - Browse: by city → suburb → cuisine/category; "near me"
 - Search: suggestions as you type for places, cuisines, dishes and suburbs, target under 150 ms
   (Postgres full-text + trigram behind one search module; Typesense if it gets slow or misses)
 - Rankings v0: the "Foodie Score" built from licensed signals (see RANKING.md)
 - Curated lists: "New this month", "Best brunch in Ponsonby" (editorial and data-driven)
-- Ads v0: one in-feed native ad slot per list page plus a sidebar slot on desktop (AdSense)
-- Analytics (privacy-friendly and free: Cloudflare Web Analytics or Umami) and Search Console
+- Ads v0, after launch: one in-feed native ad slot per list page plus a sidebar slot on desktop (AdSense)
+- Analytics (privacy-friendly and free: Cloudflare Web Analytics) and Search Console
 
 ### Phase 2: Community (months 2–4)
 - Accounts (email magic link plus Google/Apple sign-in)
@@ -121,7 +121,7 @@ Goal: a fast, good-looking, SEO-indexable directory for **Auckland first**, then
 | Risk | Mitigation |
 |---|---|
 | **Data licensing**: Google and other review sites restrict storing, ranking and redisplaying their content | Use Google only within its terms (live display plus attribution, cache only place IDs). Build our own score from permitted signals and, above all, **our own users' reviews**. Details in DATA_SOURCES.md. |
-| API costs grow with traffic | Free tiers first; Google rating only on tap, with a hard daily quota at the free allowance; budget alerts on every account; upgrade only when ad income covers it |
+| API costs grow with traffic | Free tiers first; no Google API at launch; budget alerts on every account; upgrade only when ad income covers it |
 | Cold start (no reviews yet) | Seed with editorial lists, owner-claimed menus, and launch campaigns in one city |
 | Fake or abusive reviews | Credibility weighting, rate limits, moderation, and the NZ Fair Trading Act policy on incentivised reviews |
 | Defamation and harmful content | Clear content policy, notice-and-takedown process, Harmful Digital Communications Act safe-harbour process |

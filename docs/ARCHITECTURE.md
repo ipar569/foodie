@@ -14,7 +14,7 @@
 | Jobs | GitHub Actions cron → queue (e.g. Inngest/Trigger.dev) later | Ingestion, score recompute, trending, widget data |
 | Images | Cloudflare R2 + Next/Image | 10 GB free, no egress fees |
 | Hosting | **Cloudflare Workers via OpenNext**, Free plan first, Workers Paid (US$5/month) when limits bite; Workers KV for the Next.js cache; Cloudflare DNS (decision 6, [ADR 0003](adr/0003-hosting.md)) | US$0 at first and US$5/month at most until traffic is large; supports Next.js 16 and `"use cache"`; app, cache, photos and DNS on one account (R2 needs a card on file, so it waits until photos need it). Netlify Free is the fallback |
-| Analytics | Cloudflare Web Analytics or Umami free tier + Google Search Console | Privacy-friendly, no cookies, free |
+| Analytics | Cloudflare Web Analytics (decision 11) + Google Search Console | Privacy-friendly, no cookies, free |
 | CI | GitHub Actions: lint, typecheck, test, build | |
 
 Every choice starts on a free tier and is swapped for a paid one only under the upgrade rule in
@@ -66,9 +66,9 @@ Every choice starts on a free tier and is swapped for a paid one only under the 
   The hour, not the exact time, so events from one visit can't be linked. Counting in the browser also covers
   cached pages and leaves out crawlers that don't run scripts. The route is public and has no rate limit, so
   treat the counts as gameable until trending adds its own checks (M4-01).
-- A place page's Google rating is fetched live by a route handler only when the visitor taps for it, and is
-  never stored. A daily quota on the Places API keeps it inside Google's free allowance; past the cap the
-  page shows a "View on Google Maps" link instead.
+- A place page links to Google Maps ("View on Google Maps") and calls no Google API (decision 5). If a live
+  rating is added later, a route handler fetches it only when the visitor taps, never stores it, and a daily
+  quota keeps it inside Google's free allowance.
 
 ## Data model (core)
 
