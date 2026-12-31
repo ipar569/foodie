@@ -133,3 +133,30 @@ export function placeJsonLd(p: JsonLdPlace): Record<string, unknown> {
 export function jsonLdText(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
+
+export interface MapsPlace {
+  name: string;
+  address: string | null;
+  suburb: string | null;
+  city: string | null;
+  country: string | null;
+  lat: number;
+  lng: number;
+}
+
+/**
+ * A Google Maps link that searches for the place by name and address, so Google shows the
+ * place itself. Plain URL from our own data: no key and no API call (decision 5). A place we
+ * can't locate in words gets its coordinates, which open as a bare pin.
+ * https://developers.google.com/maps/documentation/urls/get-started#search-action
+ */
+export function googleMapsHref(p: MapsPlace): string {
+  const where: string[] = [];
+  for (const part of [...(p.address?.split(",") ?? []), p.suburb, p.city]) {
+    const text = part?.trim();
+    // Addresses often end in the suburb or city already.
+    if (text && !where.some((seen) => seen.toLowerCase() === text.toLowerCase())) where.push(text);
+  }
+  const query = where.length ? [p.name, ...where, p.country].filter(Boolean).join(", ") : `${p.lat},${p.lng}`;
+  return `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query })}`;
+}

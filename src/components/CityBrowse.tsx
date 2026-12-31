@@ -3,7 +3,7 @@
  */
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { AdSlot, shouldShowAdAt } from "@/components/AdSlot";
+import { AdSlot, adContent, shouldShowAdAt } from "@/components/AdSlot";
 import { PlaceMap } from "@/components/PlaceMap";
 import type { CityConfig, CountryConfig } from "@/config/regions";
 import { browsePath, type BrowseTarget } from "@/lib/browse";
@@ -35,9 +35,11 @@ export function BrowseLayout({ children }: { children: ReactNode }) {
             ))}
           </ul>
         </div>
-        <div className="hidden lg:block">
-          <AdSlot variant="sidebar" />
-        </div>
+        {adContent() && (
+          <div className="hidden lg:block">
+            <AdSlot variant="sidebar" />
+          </div>
+        )}
       </aside>
     </div>
   );
@@ -132,7 +134,7 @@ export async function BrowseResults({
           {rows.map((p, i) => (
             <Fragment key={p.shortId}>
               <PlaceCard place={p} />
-              {shouldShowAdAt(i) && (
+              {adContent() && shouldShowAdAt(i) && (
                 <li>
                   <AdSlot variant="in-feed" />
                 </li>

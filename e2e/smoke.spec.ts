@@ -15,6 +15,17 @@ test("home → city → place", async ({ page }) => {
   await expect(page).toHaveURL("/place/ramenya-ramenya");
   await expect(page.getByRole("heading", { level: 1, name: "Ramen Ya" })).toBeVisible();
   await expect(page.getByText("1 Ponsonby Rd")).toBeVisible();
+  await expect(page.getByRole("link", { name: "View on Google Maps" })).toHaveAttribute(
+    "href",
+    "https://www.google.com/maps/search/?api=1&query=Ramen+Ya%2C+1+Ponsonby+Rd%2C+Ponsonby%2C+Auckland%2C+New+Zealand",
+  );
+});
+
+test("the public site shows no ad placeholders", async ({ page }) => {
+  await page.goto("/nz/auckland");
+  await expect(page.getByRole("heading", { name: "How we rate" })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Advertisement" })).toHaveCount(0);
+  await expect(page.getByText("Ad placeholder")).toHaveCount(0);
 });
 
 test("every page has the header search box and the footer attribution", async ({ page }) => {
