@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseOpeningHours } from "@/lib/hours";
 import {
   distanceText,
+  googleMapsHref,
   jsonLdText,
   openingHoursSpecification,
   placeJsonLd,
@@ -10,6 +11,7 @@ import {
   schemaType,
   websiteText,
   type JsonLdPlace,
+  type MapsPlace,
 } from ".";
 
 const week = (raw: string) => parseOpeningHours(raw)!.week;
@@ -151,5 +153,46 @@ describe("jsonLdText", () => {
     const text = jsonLdText({ name: "</script><script>alert(1)</script>" });
     expect(text).not.toContain("<");
     expect(JSON.parse(text)).toEqual({ name: "</script><script>alert(1)</script>" });
+  });
+});
+
+describe("googleMapsHref", () => {
+  const place: MapsPlace = {
+    name: "Ramen Ya",
+    address: "1 Ponsonby Rd",
+    suburb: "Ponsonby",
+    city: "Auckland",
+    country: "New Zealand",
+    lat: -36.85,
+    lng: 174.76,
+  };
+  const query = (p: Partial<MapsPlace>) =>
+    new URL(googleMapsHref({ ...place, ...p })).searchParams.get("query");
+
+  it("searches for the place by name and address", () => {
+    const url = new URL(googleMapsHref(place));
+    expect(url.origin + url.pathname).toBe("https://www.google.com/maps/search/");
+    expect(url.searchParams.get("api")).toBe("1");
+    expect(query({})).toBe("Ramen Ya, 1 Ponsonby Rd, Ponsonby, Auckland, New Zealand");
+  });
+
+  it("doesn't repeat a suburb or city the address already has", () => {
+    expect(query({ address: "1 Ponsonby Rd, ponsonby, Auckland" })).toBe(
+      "Ramen Ya, 1 Ponsonby Rd, ponsonby, Auckland, New Zealand",
+    );
+  });
+
+  it("keeps the suburb when the place is named after it", () => {
+    expect(query({ name: "Ponsonby", address: null })).toBe("Ponsonby, Ponsonby, Auckland, New Zealand");
+  });
+
+  it("encodes characters that would break the link", () => {
+    expect(query({ name: "Fish & Chips #1", address: null })).toBe(
+      "Fish & Chips #1, Ponsonby, Auckland, New Zealand",
+    );
+  });
+
+  it("falls back to coordinates when nothing says where the place is", () => {
+    expect(query({ address: null, suburb: null, city: null })).toBe("-36.85,174.76");
   });
 });

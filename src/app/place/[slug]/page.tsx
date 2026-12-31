@@ -9,8 +9,24 @@ import { RecordView } from "@/components/RecordView";
 import { ShareButton } from "@/components/ShareButton";
 import { getCountry } from "@/config/regions";
 import { PUBLIC_HOLIDAY_NOTE, weekLines, type PlaceHours } from "@/lib/hours";
-import { absoluteUrl, cityHref, cuisineHref, dishHref, parsePlaceParam, placeHref, suburbHref } from "@/lib/links";
-import { distanceText, jsonLdText, placeJsonLd, priceText, safeWebsite, websiteText } from "@/lib/place";
+import {
+  absoluteUrl,
+  cityHref,
+  cuisineHref,
+  dishHref,
+  parsePlaceParam,
+  placeHref,
+  suburbHref,
+} from "@/lib/links";
+import {
+  distanceText,
+  googleMapsHref,
+  jsonLdText,
+  placeJsonLd,
+  priceText,
+  safeWebsite,
+  websiteText,
+} from "@/lib/place";
 import { hasDatabase } from "@/lib/queries/city";
 import { getNearbyPlaces, getPlace, NEARBY_RADIUS, type PlaceDetail } from "@/lib/queries/place";
 import { pageMetadata } from "@/lib/seo";
@@ -105,7 +121,9 @@ async function PlaceContent({ params }: { params: Params }) {
             { name: "Foodie", path: "/" },
             ...(country ? [{ name: country.brand, path: `/${country.code}` }] : []),
             ...(city && place.city ? [{ name: place.city.name, path: cityHref(city) }] : []),
-            ...(city && place.suburb ? [{ name: place.suburb.name, path: suburbHref(city, place.suburb.slug) }] : []),
+            ...(city && place.suburb
+              ? [{ name: place.suburb.name, path: suburbHref(city, place.suburb.slug) }]
+              : []),
             { name: place.name },
           ]}
           path={canonical}
@@ -200,6 +218,24 @@ async function PlaceContent({ params }: { params: Params }) {
                 className="text-brand hover:underline"
               >
                 Get directions
+              </a>
+            </dd>
+            <dt className="text-muted">Map</dt>
+            <dd>
+              <a
+                href={googleMapsHref({
+                  name: place.name,
+                  address: place.address,
+                  suburb: place.suburb?.name ?? null,
+                  city: place.city?.name ?? null,
+                  country: country?.name ?? null,
+                  lat: place.lat,
+                  lng: place.lng,
+                })}
+                rel="noopener"
+                className="text-brand hover:underline"
+              >
+                View on Google Maps
               </a>
             </dd>
           </dl>
