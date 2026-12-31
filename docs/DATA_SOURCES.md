@@ -25,7 +25,10 @@
 Asking for `reviews`/`rating` puts the call in the *Enterprise (+ Atmosphere)* tier: about 1,000 free calls/month,
 then roughly US$20–40 per 1,000. Basic fields (name, address, location) are much cheaper and come with a 10k free cap.
 
-**How we use it:**
+**At launch we don't call Google at all** (decision 5, 2027-01-01): place pages only link to Google Maps, because the
+API needs a billing account. If a live rating is added later, these rules apply.
+
+**How we would use it:**
 - ✅ Store `google_place_id` against each place.
 - ✅ On a place page, show Google's rating and review count **live, when the visitor taps "Show Google rating"**, in a
   clearly attributed "From Google" box. Never stored. Not shown in lists, widgets or on our own map.
@@ -35,7 +38,7 @@ then roughly US$20–40 per 1,000. Basic fields (name, address, location) are mu
 - ❌ Do **not** feed Google ratings or review text into the Foodie Score, sorting, trending calculations,
   dish extraction, or the search index.
 - ⚠️ Google's policy pages are not fully consistent about showing Places data without a Google map. Confirm the
-  current terms before this ships (M2). The approach is decision 5, still open: see [DECISIONS.md](DECISIONS.md).
+  current terms before a live rating ships (decision 5, see [DECISIONS.md](DECISIONS.md)).
 
 ## 2. Other review platforms
 

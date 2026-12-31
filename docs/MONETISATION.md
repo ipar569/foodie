@@ -19,7 +19,7 @@ accidentally add ad spam later.
 
 | Phase | Stream | Notes |
 |---|---|---|
-| 1 | **Google AdSense (in-feed / in-article native)** | Easiest start. Expect low RPM (roughly NZ$1–5 per 1k page views) until traffic grows. Requires a privacy policy and consent handling. |
+| 1 | **Google AdSense (in-feed / in-article native)** | Applied for after launch (decision 12). Easiest start. Expect low RPM (roughly NZ$1–5 per 1k page views) until traffic grows. Requires a privacy policy and consent handling. |
 | 1 | **Affiliate links** | Restaurant booking platforms (e.g. First Table, OpenTable/ResDiary partners), food tours, cooking classes. Labelled "Book" buttons. |
 | 2 | **Sponsored placements** | "Sponsored" card at the top of relevant category pages, clearly labelled and **never** inserted into the ranked list itself. Rankings must stay incorruptible. |
 | 2 | **Claim your listing: Free / Pro** | Free: verify, edit hours/menu, reply to reviews. Pro (e.g. NZ$29–79/month): photo gallery, menu highlights, analytics (views, saves, search terms), promotion credits. |
@@ -30,7 +30,7 @@ accidentally add ad spam later.
 ## Cost control: free first, pay later
 
 Everything launches on free tiers, so until there is traffic the only cost is the domain. Google's Places API
-is the one part allowed to cost money, because it gives visitors an accurate rating for a place. When traffic
+is left out for now (decision 5). When traffic
 and ad income arrive, parts are swapped for paid services one at a time to improve the experience.
 
 **Upgrade rule.** Upgrade a part when (a) it has used more than 80% of its free limit two months running, or
@@ -41,18 +41,18 @@ cover the new monthly cost with room to spare. One part at a time, the most-used
 |---|---|---|---|
 | App hosting | Cloudflare Workers Free via OpenNext (100,000 requests a day, 10 ms CPU per request) | Pages go over the CPU limit, or traffic nears 100,000 requests a day | Workers Paid (US$5/month, 10M requests included) |
 | Database | Neon Free | Storage near the free limit, or compute runs out | Neon paid plan (usage-based) |
-| Google ratings | Free monthly allowance (~1,000 lookups); tap to load; hard daily quota | Ad income per 1,000 page views clearly beats the lookup cost | Raise the quota, keep tap-to-load (~US$20 per 1,000 past the free allowance) |
+| Google ratings | A "View on Google Maps" link (decision 5) | A Google billing account is acceptable, and ad income per 1,000 page views clearly beats the lookup cost | Live rating on tap with a daily quota: 1,000 free lookups a month, then US$20 per 1,000 |
 | Maps | OpenFreeMap | Outages, or a custom style is needed | MapTiler paid plan or self-hosted tiles |
 | Search | Postgres full-text + trigram | Suggestions slower than 150 ms, or many no-result searches | Typesense |
 | Email | Resend Free | Over 100 sign-in emails a day | Resend Pro |
 | Photos | Cloudflare R2 free 10 GB | Over 10 GB | R2 pay-as-you-go |
-| Analytics | Cloudflare Web Analytics or Umami free | Need funnels or more events | Plausible or Umami paid |
+| Analytics | Cloudflare Web Analytics | Need funnels or more events | Plausible or Umami paid |
 | Errors | Sentry free | Error quota runs out | Sentry Team |
 | Moderation | Keyword rules + report button | Reviews outgrow what we can read | Claude Haiku pre-screen, pay per use |
 
-**Why Google ratings stay capped after launch.** Every place-page view that shows a Google rating is a paid
-lookup once the free allowance is used. A new site usually earns well under that from ads per 1,000 page views,
-so the rating loads only when a visitor taps for it, and a daily quota stops it at the free allowance.
+**Why a Google rating would stay capped.** Every place-page view that shows a Google rating is a paid lookup once
+the free allowance is used. A new site usually earns well under that from ads per 1,000 page views, so if we add
+it, the rating loads only when a visitor taps for it, and a daily quota stops it at the free allowance.
 
 Other rules: budget alerts on every account with a card on file, from day one; a daily quota on every Google
 API; cache aggressively wherever terms allow. Prices are approximate and change; check before signing up.
