@@ -17,10 +17,15 @@ import { cleanSlug } from "@/lib/slug";
  * directly too (OpenNext runs the proxy again on the rewritten path), with the public URL as
  * canonical; nothing links to them.
  * - `/?country=nz&city=wellington` renders `/home/nz/wellington`.
- * - `/nz/auckland?page=2` renders `/nz/auckland/page/2`.
+ * - `/nz/auckland?page=2` renders `/nz/auckland/page/2`, prerendered whole.
+ * - `/nz/auckland?page=3` and later render `/nz/auckland/page/later?page=3`. Its shell is
+ *   prerendered per city and it reads the page number at request time. A shell for the
+ *   `/page/[page]` route itself would be empty, because the page number is a route param, and an
+ *   empty shell stays blank on Workers (see docs/adr/0003-hosting.md).
  */
 export const HOME_SEGMENT = "home";
 export const PAGE_SEGMENT = "page";
+export const LATER_PAGES_SEGMENT = "later";
 
 /**
  * First path segments that are not a country: routes and metadata files at the top of src/app.
@@ -98,16 +103,20 @@ export function routeDecision(pathname: string, search: URLSearchParams): RouteD
     const to = dish ? dishHref(ref, dish) : cuisine ? cuisineHref(ref, cuisine) : null;
     if (!to) {
       const n = pageParam(search.get("page") ?? undefined);
-      return n > 1 ? { rewrite: `/${ref.country}/${ref.city}/${PAGE_SEGMENT}/${n}` } : null;
+      if (n === 2) return { rewrite: `/${ref.country}/${ref.city}/${PAGE_SEGMENT}/2` };
+      return n > 2 ? { rewrite: `/${ref.country}/${ref.city}/${PAGE_SEGMENT}/${LATER_PAGES_SEGMENT}?page=${n}` } : null;
     }
     const page = search.get("page");
     return { redirect: page && /^[1-9]\d{0,5}$/.test(page) && page !== "1" ? `${to}?page=${page}` : to };
   }
   // /<country>/<city>/<suburb>, /<country>/<city>/new, /<country>/<city>/lists
   if (segs.length === 3) return FILTER_SEGMENTS.has(segs[2]) ? { notFound: true } : null;
-  // /<country>/<city>/page/<n>: where `?page=<n>` renders from (n >= 2).
+  // /<country>/<city>/page/2 and /<country>/<city>/page/later?page=<n>: where `?page=2` and
+  // `?page=<n>` (n >= 3) render from.
   if (segs.length === 4 && segs[2] === PAGE_SEGMENT) {
-    return /^\d{1,6}$/.test(segs[3]) && pageParam(segs[3]) > 1 ? null : { notFound: true };
+    if (segs[3] === "2") return null;
+    if (segs[3] === LATER_PAGES_SEGMENT && pageParam(search.get("page") ?? undefined) > 2) return null;
+    return { notFound: true };
   }
   // /<country>/<city>/cuisine/<slug>, /<country>/<city>/dish/<slug>
   if (segs.length === 4 && FILTER_SEGMENTS.has(segs[2])) return null;

@@ -1,6 +1,7 @@
 /**
- * A city's browse page, shared by its first page (./page.tsx, prerendered whole) and the pages
- * after it (./page/[page]/page.tsx, which the proxy renders `?page=2` from: src/lib/routing.ts).
+ * A city's browse page, shared by its first page (./page.tsx, prerendered whole), page 2
+ * (./page/[page]/page.tsx, prerendered whole) and later pages (./page/later/page.tsx, which reads
+ * the page number at request time). The proxy renders `?page=<n>` from them: src/lib/routing.ts.
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -26,7 +27,19 @@ export async function cityBrowseMetadata(country: string, city: string, page: nu
   });
 }
 
-export function CityBrowsePage({ country, city, page }: { country: string; city: string; page: number }) {
+/**
+ * `page` is a promise on the later-pages route: everything but the results is then in the shell
+ * prerendered for the city, and only the results wait for the page number.
+ */
+export function CityBrowsePage({
+  country,
+  city,
+  page,
+}: {
+  country: string;
+  city: string;
+  page: number | Promise<number>;
+}) {
   const c = getCountry(country);
   const ci = getCity(country, city);
   if (!c || !ci || !ci.live) notFound();
@@ -39,7 +52,11 @@ export function CityBrowsePage({ country, city, page }: { country: string; city:
       />
       <h1 className="mt-2 text-3xl font-bold text-ink">{browseHeading(ci.name, CITY)}</h1>
       <Suspense fallback={<ListSkeleton />}>
-        <BrowseResults country={c} city={ci} target={CITY} page={page} />
+        {typeof page === "number" ? (
+          <BrowseResults country={c} city={ci} target={CITY} page={page} />
+        ) : (
+          page.then((n) => <BrowseResults country={c} city={ci} target={CITY} page={n} />)
+        )}
       </Suspense>
     </BrowseLayout>
   );
