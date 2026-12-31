@@ -15,6 +15,27 @@ test("old filter URLs move to their own pages with a 308", async ({ request, pag
   await expect(page).toHaveURL("/nz/auckland/dish/ramen");
 });
 
+test("a city's later pages render from their own route, under the public URL", async ({ page, request }) => {
+  // The proxy rewrites ?page=2 to /nz/auckland/page/2 so the first page can be prerendered whole.
+  await page.goto("/nz/auckland?page=2");
+  await expect(page).toHaveURL("/nz/auckland?page=2");
+  await expect(page).toHaveTitle("Best food in Auckland: top places & dishes (page 2) | Foodie");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Best food in Auckland");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/nz\/auckland\?page=2$/);
+
+  // Page 3 on render from a route whose shell is prerendered per city (/nz/auckland/page/later).
+  // The fixture has too few places to fill page 3; this checks the route, title and canonical.
+  await page.goto("/nz/auckland?page=3");
+  await expect(page).toHaveURL("/nz/auckland?page=3");
+  await expect(page).toHaveTitle("Best food in Auckland: top places & dishes (page 3) | Foodie");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Best food in Auckland");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/nz\/auckland\?page=3$/);
+
+  expect((await request.get("/nz/auckland/page/1")).status()).toBe(404);
+  expect((await request.get("/nz/auckland/page/3")).status()).toBe(404);
+  expect((await request.get("/home/nz/hamilton")).status()).toBe(404);
+});
+
 const PAGES = [
   {
     path: "/nz/auckland/ponsonby",

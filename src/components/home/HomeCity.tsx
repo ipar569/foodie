@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * The home page's city, shared by the search area (in the static shell, so it works at once) and
- * the city's chips and widgets (which stream in, because they read the URL). The search area is
- * never swapped out while the page loads, so text typed early isn't lost. `CitySync`, rendered
- * with the streamed part, tells it which city the URL names; the location chip sets it directly.
+ * The home page's city, shared by the search area and the city's chips and widgets. Each city's
+ * home is prerendered (src/components/home/HomePage.tsx), so the city is known when the page
+ * renders. The search area is never swapped out while the page loads, so text typed early isn't
+ * lost. `CitySync` tells it which city the URL names; the location chip sets it directly.
  */
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { SearchBox } from "@/components/SearchBox";
