@@ -181,13 +181,26 @@ Workers Free allows 10 ms of CPU per request.
   unlisted params, but OpenNext serves the shell itself and asks Next only to resume it. So only params
   listed in `generateStaticParams` can be served whole, and each listed page is a KV write on every deploy
   (PR previews too) and on every hourly revalidation. KV Free allows 1,000 writes a day, and the build now
-  writes 48 entries.
+  writes 53 entries.
+- **On Workers, a shell must already hold the page's frame.** A resume fails React's name check (the
+  `keepNames` bug above), so React renders each unfinished Suspense boundary in the browser from the RSC
+  payload. If the shell itself is empty, there is no boundary to fill, and the page stays blank. This
+  happens to a route whose whole page waits on a route param that `generateStaticParams` doesn't list.
+  The first version of PR #66 had that bug: a city's pages from 3 on were blank (`/nz/auckland/page/[page]`
+  had a 0-byte shell). Keep param reads inside a Suspense boundary, or give such pages a route whose
+  shell is prerendered.
 
 ### What PR #66 changes
 
-The home and city pages no longer read the query string. `src/proxy.ts` rewrites `/?country=&city=` to
-`/home/<country>/<city>` and `?page=N` to `/<country>/<city>/page/N`. Each live city's home, first
-page and page 2 are prerendered and revalidated hourly. The home's daily dish is picked in a `"use cache"`
+The home and city pages no longer read the query string. `src/proxy.ts` rewrites:
+
+- `/?country=&city=` to `/home/<country>/<city>`;
+- `?page=2` to `/<country>/<city>/page/2`;
+- `?page=3` and later to `/<country>/<city>/page/later?page=N`.
+
+Each live city's home, first page and page 2 are prerendered whole and revalidated hourly. Pages 3 and
+later resume like production's city page: their shell (heading and breadcrumbs) is prerendered for each
+city, and the page number is read at request time. The home's daily dish is picked in a `"use cache"`
 function, so it changes within about an hour of local midnight. Picking a city, and moving between a
 city's pages, do a full page load, because the client router reuses the prerendered page when only the
 query string changes. Dish, place and search pages are unchanged.
@@ -222,8 +235,9 @@ errors. Options 1 and 2 remove the kills.
 
 Both local columns were measured on builds with the `keepNames` patch, because local builds without it
 hang (see above). For home and city pages that doesn't matter: a page served whole doesn't resume. For
-dish, place, search and suggest the preview column is the one to trust. Pages 3 and later of a city still
-resume, like production's.
+dish, place, search and suggest the preview column is the one to trust. After the fix for pages 3 and later (version c74300b6, 04:58-05:01 UTC): `/` 4.6 / 8.2 / 13.9,
+`/nz/auckland` 5.9 / 7.9 / 11.1 and `?page=2` 6.0 / 9.1 / 11.8, none killed. `?page=3` resumes at
+13.4 / 21.7 / 80.9 (first part of the minute), none killed, and shows its places in a browser.
 
 ### Where that leaves us: an open choice for the owner
 
