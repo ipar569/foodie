@@ -2,7 +2,8 @@
 
 - Status: accepted; amended in M1-01 (KV instead of R2, node-postgres instead of postgres.js). Spike passed
   except CPU time, which is over the Free plan's 10 ms; see the spike results. CPU profile and findings
-  added 2026-12-31 (see "Worker CPU"), with an open choice for the owner
+  added 2026-12-31 (see "Worker CPU"), with an open choice for the owner; Netlify Free tried the same day
+  (see "Netlify trial")
 - Date: 2026-12-27
 
 ## Context
@@ -26,9 +27,11 @@ Facts below were read from the vendors' pages on 2026-12-27.
    Paid costs US$5 a month and includes 10 million requests and 30 million CPU-milliseconds. The pricing
    page says nothing either way about commercial use. The adapter docs say Windows support is "not
    guaranteed" and recommend WSL.
-2. **Netlify Free**: Netlify says it fully supports Cache Components, and its terms allow commercial use.
+2. **Netlify Free**: Netlify says it fully supports Cache Components, and its website terms have no rule
+   against ads or commercial use (we couldn't read its Self-Serve Subscription Agreement, so check it before
+   relying on this).
    The free plan gives 300 credits a month. A production deploy costs 15 credits, bandwidth 20 credits
-   per GB and compute 3 credits per GB-hour, so frequent deploys and a little traffic use it up quickly.
+   per GB and compute 10 credits per GB-hour, so frequent deploys and a little traffic use it up quickly.
    Personal is US$9 a month.
 3. **Vercel**: the best Next.js support, but Hobby has historically been non-commercial only, so a site
    with ads would need Pro at US$20 a month from launch.
@@ -251,9 +254,9 @@ Their main content also stays out of the HTML until the `keepNames` fix can ship
    million CPU-ms a month (about 2.5 million of our resumes). It needs a card on file, which the owner has
    said no to.
 2. **Netlify Free (option 2 above).** Netlify runs Next.js on Node functions, which have no 10 ms CPU limit,
-   and says it supports Cache Components. 300 credits a month: a production deploy costs 15, so deploys and
-   a little traffic use it up. Moving is config, not a rewrite. Try it on a branch deploy first and check its
-   credit use.
+   and says it supports Cache Components. Moving is config, not a rewrite. We tried it: pages are complete,
+   but most requests that miss the edge cache are 300-550 ms slower from New Zealand, and the site pauses when the month's 300
+   credits run out. See "Netlify trial" below.
 3. **Prerender more on Workers Free.**
    - Popular dish and cuisine pages: their `?page` needs the same rewrite, and the list of pages to
      prerender comes from the database at build.
@@ -268,5 +271,53 @@ Their main content also stays out of the HTML until the `keepNames` fix can ship
 Options 1 and 2 also let the `keepNames` and `maxPostponedStateSize` fixes ship, because a resume
 killed at 10 ms is what made them harmful.
 
-Recommendation: option 1 if a card becomes acceptable (it's the only zero-code fix). Otherwise option 2,
-measured on a branch deploy before switching, because option 3 only covers part of the site.
+Recommendation, after the Netlify trial: stay on Workers Free while this is only a preview (option 4), and
+decide before M2-02 (production deploy). For launch, option 1: it removes the kills, keeps the speed below, and lets
+the `keepNames` fix put the content back in the HTML (still to be tested without the 10 ms limit). If a card is
+still ruled out by then, option 2.
+
+## Netlify trial (2026-12-31)
+
+Option 2 above, tried on a draft deploy of `main` at 6dba923 (branch `trial/netlify`, not merged), reading the
+same Neon database. The app code needed no changes: a `netlify.toml` with `@netlify/plugin-nextjs`, and a
+workflow that runs `netlify deploy`.
+
+**What works.** Robots, sitemap, both OG images, unknown country, city and page (404), the 308s from old
+query URLs, lists, new openings and near-you gave the same status, redirect target and content type as
+Cloudflare. Search, a place page and city page 3 showed their content in a browser with no console errors.
+Every page request returned 200.
+
+**What is better than Cloudflare Free.** Dish, cuisine, suburb, place and search pages have their `<h1>` and
+main content in the HTML (8 of 8 requests on each, and 6 of 6 places not opened before). On Cloudflare it was
+0 of 8 and 0 of 6. There is no 10 ms CPU limit.
+
+**What is worse: speed from New Zealand.** Median total time in ms, 8 sequential requests per row (6 for
+places and near-you), from one computer in New Zealand:
+
+| Request | Cloudflare | Netlify Free |
+|---|---|---|
+| Home, city pages 1 and 2 | 28-39 | 43-50 |
+| City page 3 | 58 | 465 |
+| Dish / cuisine / suburb, repeat | 39 / 55 / 45 | 387 / 377 / 395 |
+| Place, repeat / not opened recently | 37 / 627 | 333 / 711 |
+| Search, repeat / new query | 39 / 93 | 556 / 633 |
+| `/api/suggest`, repeat / varied queries | 28 / 93 | 41 / 523 |
+| `/api/nearby` | 274 | 643 |
+
+- Pages Netlify serves from its edge cache are about as fast as Cloudflare's. Everything else goes to a
+  function, which runs in Ohio by default. Choosing a region (Sydney) is documented for Pro and Enterprise only.
+  The distance is the likely cause of the extra time (300-550 ms on most rows, about 85 ms on a place not
+  opened recently); we didn't isolate it.
+- The first request to a route was slow: home 3.5 s, search 1.7 s, suggest 1.8 s (Cloudflare 0.1-0.8 s). Two
+  later requests to cached pages also took about 3 s.
+- Suggestions at about 520 ms miss M1-05's target (p95 under 150 ms) by a wide margin.
+
+**Credits.** 300 a month: a production deploy costs 15, so deploying `main` on every merge uses the whole month
+in 20 merges (draft and branch deploys are free). Compute costs 10 per GB-hour, bandwidth 20 per GB and
+requests 2 per 10,000. When credits run out, Netlify's docs say every project on the account is paused until
+the next cycle, and Free can't buy more.
+
+**Not measured:** the trial's own credit use, and sustained load.
+
+**Result.** Netlify Free is a working way to launch without a card, but not a better host. It swaps cut-off pages
+and missing HTML for slow search and a site that can be switched off mid-month.
