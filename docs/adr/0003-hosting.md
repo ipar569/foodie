@@ -1,7 +1,8 @@
 # 0003. Hosting: Cloudflare Workers via OpenNext, with Neon through Hyperdrive
 
-- Status: accepted; amended in M1-01 (KV instead of R2, node-postgres instead of postgres.js; see the spike results);
-  CPU findings added 2026-12-30 (see "Worker CPU"), with an open choice for the owner
+- Status: accepted; amended in M1-01 (KV instead of R2, node-postgres instead of postgres.js). Spike passed
+  except CPU time, which is over the Free plan's 10 ms; see the spike results. CPU profile and findings
+  added 2026-12-31 (see "Worker CPU"), with an open choice for the owner
 - Date: 2026-12-27
 
 ## Context
@@ -93,7 +94,30 @@ against the docker compose database through Hyperdrive's local connection string
 3. **Pass.** `/robots.txt`, `/sitemap.xml`, `/sitemaps/pages.xml`, the site and place OG images return 200.
 4. **Pass locally** through the Hyperdrive binding: `POST /api/nearby` (PostGIS distance) and
    `/api/suggest` (`pg_trgm`) return results. To confirm against Neon on the deployed preview.
-5. **Measured:** see "Worker CPU" below.
+5. **To measure** on the deployed preview from Workers observability.
+
+On the deployed preview (https://foodie.ipar569.workers.dev, built in GitHub Actions from Neon's data):
+
+- Checks 1 to 3 hold as above. Repeat requests show the cache: the Japanese cuisine page took 0.91 s
+  the first time and 0.11 s after.
+- **Check 4: pass**, after #64. The first deploy returned 503 from the suggest and nearby APIs and 404
+  from browse pages, because `hasDatabase()` only looked at `DATABASE_URL`, which the Worker doesn't
+  have (the local preview hid it because the OpenNext build bundles `.env.local`). With the fix,
+  `/api/suggest` (`pg_trgm`) and `/api/nearby` (PostGIS) answer from Neon through Hyperdrive at request
+  time, for Auckland and Wellington.
+- **Check 5: over the Free limit.** From Workers analytics (`workersInvocationsAdaptive`), 36 warm
+  requests across home, city, cuisine, dish, place, search, robots and both APIs: CPU time p25 8 ms,
+  p50 16 ms, p90 28 ms, p99 33 ms, no errors. Requests just after a deploy (cold) ran p50 25 to 48 ms
+  and up to 300 ms. Cloudflare's docs say an isolate tolerates going over now and then, but a Worker
+  that goes over consistently is cut off with error 1102.
+- PR previews work: #64 was checked at `pr-64-foodie.ipar569.workers.dev` before merging.
+
+**Outcome.** The stack works on Cloudflare, so we keep it for the preview, where traffic is a handful of
+requests. CPU time is the open question for launch: the plan above was Workers Paid (US$5 a month,
+30 s of CPU), but that needs a card on file, which the owner won't add. Decide before M2-02 (production
+deploy) between cutting CPU time (profile the render; cache whole pages), Workers Paid, or the Netlify
+Free fallback. The profile, the whole-page caching that fits on Workers Free, and those options are in
+"Worker CPU" below.
 
 ## Worker CPU (2026-12-30 and 31)
 
