@@ -65,6 +65,9 @@ trend = (engagement_last_7d + 1) / (engagement_prev_28d / 4 + k)
 Engagement = weighted sum of views, saves, list adds, reviews and shares. The smoothing constant `k` stops tiny
 numbers from looking huge. Only places or dishes above a minimum volume qualify.
 
+Views and shares are recorded from M2-09 (`engagement_event`, see [ARCHITECTURE.md](ARCHITECTURE.md)). They come from
+browsers without a login, so weigh them low and cap how much one hour can add.
+
 ## Anti-gaming
 
 - Rate limits per account/IP/device; one review per place per user (editable)

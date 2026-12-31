@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { OpenNow } from "@/components/OpenNow";
 import { PlaceMap } from "@/components/PlaceMap";
+import { RecordView } from "@/components/RecordView";
+import { ShareButton } from "@/components/ShareButton";
 import { getCountry } from "@/config/regions";
 import { PUBLIC_HOLIDAY_NOTE, weekLines, type PlaceHours } from "@/lib/hours";
 import { absoluteUrl, cityHref, cuisineHref, dishHref, parsePlaceParam, placeHref, suburbHref } from "@/lib/links";
@@ -95,6 +97,7 @@ async function PlaceContent({ params }: { params: Params }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }} />
+      <RecordView event={{ type: "view", place: place.shortId }} />
 
       <article className="min-w-0">
         <Breadcrumbs
@@ -113,6 +116,13 @@ async function PlaceContent({ params }: { params: Params }) {
           {[...kinds, price].filter(Boolean).join(" · ")}
           {place.suburb ? `${kinds.length || price ? " · " : ""}${place.suburb.name}` : ""}
         </p>
+        <div className="mt-4">
+          <ShareButton
+            title={place.name}
+            url={absoluteUrl(canonical)}
+            event={{ type: "share", place: place.shortId }}
+          />
+        </div>
 
         {place.status !== "open" && (
           <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
